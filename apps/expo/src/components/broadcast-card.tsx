@@ -13,6 +13,7 @@ import { useQuery } from "convex/react"
 import type { Id, PublicGroup, SessionView } from "@omasla/convex"
 import { api } from "@omasla/convex"
 
+import type { HaltChoice } from "~/lib/halt"
 import type { useLocationHandler } from "~/lib/useLocation"
 import type { IconName } from "~/theme/ui"
 import {
@@ -27,6 +28,7 @@ import {
   pointLabel,
 } from "~/lib/broadcast-status"
 import { useCatalog } from "~/lib/catalog"
+import { broadcastHaltLabel, HALT_CHOICES } from "~/lib/halt"
 import { authenticatedClient, friendlyError } from "~/lib/write-api"
 import { Icon, Label, LoadingIndicator, usePalette } from "~/theme/ui"
 import GroupEmblem from "./group-emblem"
@@ -43,6 +45,7 @@ const ink = {
   danger: "#FF9A87",
   warning: "#EBBD72",
   info: "#AE93FF",
+  breakTone: "#FFE14D",
 }
 
 export const endLabels: Record<string, string> = {
@@ -250,6 +253,85 @@ function HandoffPicker({
   )
 }
 
+/** En marche / Break / Pause, declared by the emitter on this phone. The broadcast continues in every state. */
+function HaltPicker({
+  session,
+  now,
+  disabled,
+  onError,
+}: {
+  session: SessionView
+  now: number
+  disabled: boolean
+  onError: (message: string | null) => void
+}) {
+  const [pending, setPending] = useState<HaltChoice | undefined>(undefined)
+  const current: HaltChoice = session.halt?.kind ?? null
+  const shown = pending === undefined ? current : pending
+  async function choose(kind: HaltChoice) {
+    if (kind === current || pending !== undefined) return
+    setPending(kind)
+    onError(null)
+    try {
+      const client = await authenticatedClient()
+      await client.mutation(api.sessions.setHalt, {
+        sessionId: session.id,
+        deviceId: session.deviceId,
+        generation: session.generation,
+        kind,
+      })
+    } catch (failure) {
+      onError(friendlyError(failure))
+    } finally {
+      setPending(undefined)
+    }
+  }
+  const selectedColor = (kind: HaltChoice) =>
+    kind === "break" ? ink.breakTone : kind === "pause" ? "#D9D3CA" : ink.live
+  return (
+    <View style={s.halt}>
+      <View style={s.haltRow} accessibilityRole="radiogroup">
+        {HALT_CHOICES.map((choice) => {
+          const selected = shown === choice.kind
+          const light = selected && choice.kind !== null
+          return (
+            <Pressable
+              key={choice.kind ?? "moving"}
+              accessibilityRole="radio"
+              accessibilityState={{ selected, disabled }}
+              accessibilityLabel={`${choice.title}. ${choice.hint}`}
+              disabled={disabled}
+              onPress={() => void choose(choice.kind)}
+              style={({ pressed }) => [
+                s.haltOption,
+                {
+                  backgroundColor: selected
+                    ? selectedColor(choice.kind)
+                    : ink.tile,
+                  opacity: disabled ? 0.45 : pressed ? 0.8 : 1,
+                },
+              ]}
+            >
+              <Text
+                style={[s.haltTitle, { color: light ? "#1F2124" : ink.text }]}
+              >
+                {choice.title}
+              </Text>
+            </Pressable>
+          )
+        })}
+      </View>
+      <Label style={[s.small, { color: ink.muted }]}>
+        {pending !== undefined
+          ? "Enregistrement…"
+          : session.halt
+            ? `${broadcastHaltLabel(session.halt, now)}. Repasse en marche dès que vous repartez ; c’est automatique au-delà de 150 m.`
+            : "Break : le groupe joue sur place pour le public. Pause : arrêt long, il ne joue plus."}
+      </Label>
+    </View>
+  )
+}
+
 /**
  * MAR-457 — the live status of one group, at the top of Moi: who broadcasts,
  * since when, the last point, zone / speed / automatic stop, every warning in
@@ -277,6 +359,7 @@ export default function BroadcastCard({
   const events = useQuery(api.sessions.events, { sessionId: session.id })
   const [picking, setPicking] = useState(false)
   const [handoffError, setHandoffError] = useState<string | null>(null)
+  const [haltError, setHaltError] = useState<string | null>(null)
   const ownDevice =
     session.isEmitter && session.deviceId === tracking.installation
   const running =
@@ -296,12 +379,13 @@ export default function BroadcastCard({
     )
       ? tracking.error
       : null,
-    handoffError,
+    handoffError: handoffError ?? haltError,
     notificationsAllowed: tracking.notificationsAllowed,
     speedWarning: Boolean(session.speedWarningAt),
     point,
     deadline,
     handoffPending: ownDevice && Boolean(session.handoffToAccountId),
+    halted: Boolean(session.halt),
   })
   const offeredToMe =
     accountId !== undefined &&
@@ -363,7 +447,16 @@ export default function BroadcastCard({
           {session.isEmitter
             ? "Tu diffuses depuis un autre téléphone. Arrête la diffusion depuis ce téléphone-là."
             : "Un autre membre du groupe diffuse la position."}
+          {session.halt ? ` ${broadcastHaltLabel(session.halt, now)}.` : ""}
         </Label>
+      )}
+      {ownDevice && session.status === "active" && !pendingStop && (
+        <HaltPicker
+          session={session}
+          now={now}
+          disabled={blocked || !catalog.canWrite}
+          onError={setHaltError}
+        />
       )}
       {/* Zone and speed only show up when something is wrong (warnings below). */}
       <Label
@@ -546,6 +639,23 @@ const s = StyleSheet.create({
     flexShrink: 1,
   },
   handoff: { gap: 10 },
+  halt: { gap: 10 },
+  haltRow: { flexDirection: "row", gap: 8 },
+  haltOption: {
+    flex: 1,
+    minHeight: 48,
+    borderRadius: 14,
+    paddingHorizontal: 8,
+    paddingVertical: 10,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  haltTitle: {
+    fontSize: 15,
+    lineHeight: 20,
+    fontWeight: "700",
+    textAlign: "center",
+  },
   referentRow: {
     flexDirection: "row",
     alignItems: "center",

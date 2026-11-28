@@ -6,6 +6,7 @@ import { useRouter } from "expo-router"
 
 import type { IconName } from "~/theme/ui"
 import { useCatalog } from "~/lib/catalog"
+import { broadcastingStrip } from "~/lib/halt"
 import { useBroadcasting } from "~/lib/use-broadcasting"
 import { Icon, Label, usePalette } from "~/theme/ui"
 
@@ -34,17 +35,18 @@ export default function TabBar({
   if (keyboard) return null
   const routes = new Map(state.routes.map((route) => [route.name, route]))
   const focusedName = state.routes[state.index]?.name
+  const liveGroup = broadcasting
+    ? catalog.data?.groups.find((group) => group.id === broadcasting.groupId)
+    : undefined
   const liveTitle = broadcasting
-    ? (catalog.data?.groups
-        .find((group) => group.id === broadcasting.groupId)
-        ?.title.replace(/ · démo$/, "") ?? "ton groupe")
+    ? (liveGroup?.title.replace(/ · démo$/, "") ?? "ton groupe")
     : null
   return (
     <View>
       {liveTitle && (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`Diffusion en cours pour ${liveTitle}. Ouvrir la diffusion`}
+          accessibilityLabel={`${broadcastingStrip(liveTitle, liveGroup?.halt)}. Ouvrir la diffusion`}
           onPress={() => router.push("/diffusion")}
           style={({ pressed }) => [
             s.banner,
@@ -57,7 +59,7 @@ export default function TabBar({
             maxFontSizeMultiplier={1.4}
             style={[s.bannerText, { color: c.primaryText }]}
           >
-            Diffusion en cours · {liveTitle}
+            {broadcastingStrip(liveTitle, liveGroup?.halt)}
           </Label>
           <Label
             maxFontSizeMultiplier={1.4}

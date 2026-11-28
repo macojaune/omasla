@@ -14,6 +14,7 @@ import {
   positionLabel,
   visiblePosition,
 } from "~/lib/catalog-model"
+import { haltDetail, visibleHalt } from "~/lib/halt"
 import { distanceLabel, distanceMeters, groupAction } from "~/lib/map-view"
 import { Button, Icon, Label, Notice, usePalette } from "~/theme/ui"
 
@@ -43,16 +44,23 @@ export default function GroupDetailPanel({
   const point = visiblePosition(group, catalog, now)
   const action = groupAction(group, catalog, now)
   const freshness = positionFreshness(group.position, catalog.policy, now)
+  const halt = visibleHalt(group, catalog, now)
   const live =
-    freshness === "recent" &&
-    group.live &&
-    group.position?.source === "referent"
+    halt?.kind === "break" ||
+    (!halt &&
+      freshness === "recent" &&
+      group.live &&
+      group.position?.source === "referent")
   const status =
-    freshness === "recent"
+    halt?.kind === "break"
       ? "success"
-      : freshness === "aging"
-        ? "warning"
-        : "neutral"
+      : halt?.kind === "pause"
+        ? "neutral"
+        : freshness === "recent"
+          ? "success"
+          : freshness === "aging"
+            ? "warning"
+            : "neutral"
   const label = positionLabel(group, catalog, now)
   const source =
     group.position?.source === "referent"
@@ -104,6 +112,18 @@ export default function GroupDetailPanel({
           </AnimatedBadge>
         ) : (
           <Label style={{ fontWeight: "600" }}>{label}</Label>
+        )}
+        {halt && (
+          <Label
+            style={{
+              fontSize: 15,
+              lineHeight: 22,
+              fontWeight: halt.kind === "break" ? "700" : "400",
+              color: halt.kind === "break" ? c.success : c.ink,
+            }}
+          >
+            {haltDetail(halt)}
+          </Label>
         )}
         {group.position ? (
           <Label muted style={{ fontSize: 14, lineHeight: 21 }}>

@@ -17,13 +17,13 @@ import {
 } from "@maplibre/maplibre-react-native"
 
 import type { PublicCatalog, PublicGroup } from "@omasla/convex"
-import { positionFreshness } from "@omasla/convex"
 
 import type { Bounds } from "~/lib/map-view"
 import GroupBanner, { GROUP_BANNER_OFFSET } from "~/components/group-banner"
 import { createCarnivalMapStyle } from "~/lib/carnival-map-style"
 import { ageLabel, positionLabel, visiblePosition } from "~/lib/catalog-model"
-import { overviewPoints } from "~/lib/map-view"
+import { haltDuration, visibleHalt } from "~/lib/halt"
+import { bannerState, overviewPoints } from "~/lib/map-view"
 import { Button, Label, usePalette } from "~/theme/ui"
 
 interface Coordinate {
@@ -343,17 +343,10 @@ export default function GroupMap({
           ...visible.filter(({ group }) => group.id !== highlightedId),
           ...visible.filter(({ group }) => group.id === highlightedId),
         ].map(({ group, position }) => {
-          const freshness = positionFreshness(position, catalog.policy, now)
-          const state =
-            freshness === "aging"
-              ? "aging"
-              : group.live && position.source === "referent"
-                ? "live"
-                : position.source === "community"
-                  ? "community"
-                  : "legacy"
+          const state = bannerState(group, position, catalog, now)
+          const halt = visibleHalt(group, catalog, now)
           const selected = selectedId === group.id
-          const description = `${group.title}. ${positionLabel(group, catalog, now)}, ${ageLabel(position, now)}. Voir le groupe`
+          const description = `${group.title}. ${positionLabel(group, catalog, now)}${halt ? "" : `, ${ageLabel(position, now)}`}. Voir le groupe`
           const banner = (
             <GroupBanner
               group={group}
@@ -361,7 +354,8 @@ export default function GroupMap({
               compact={zoom < COMPACT_ZOOM}
               state={state}
               label={positionLabel(group, catalog, now)}
-              age={ageLabel(position, now)}
+              // During a break or pause the flag shows how long it has lasted.
+              age={halt ? haltDuration(halt, now) : ageLabel(position, now)}
               // iOS routes taps through the native annotation, once.
               onPress={
                 Platform.OS === "ios" ? undefined : () => onSelect(group)

@@ -1,6 +1,8 @@
 import type { PublicCatalog, PublicGroup, PublicPosition } from "@omasla/convex"
 import { positionFreshness } from "@omasla/convex"
 
+import { publicHaltLabel, visibleHalt } from "./halt"
+
 export interface CachedCatalog {
   version: 1
   savedAt: number
@@ -23,6 +25,16 @@ function validPosition(value: unknown): boolean {
       (value.observedAt === null || finite(value.observedAt)) &&
       finite(value.receivedAt) &&
       ["observed", "received"].includes(String(value.timestampBasis)))
+  )
+}
+// Snapshots saved before breaks and pauses have no `halt`: read as moving.
+function validHalt(value: unknown): boolean {
+  return (
+    value === undefined ||
+    value === null ||
+    (record(value) &&
+      (value.kind === "break" || value.kind === "pause") &&
+      finite(value.since))
   )
 }
 export function parseCachedCatalog(raw: string | null): CachedCatalog | null {
@@ -55,11 +67,22 @@ export function parseCachedCatalog(raw: string | null): CachedCatalog | null {
           typeof group.title === "string" &&
           typeof group.live === "boolean" &&
           typeof group.canObserve === "boolean" &&
-          validPosition(group.position),
+          validPosition(group.position) &&
+          validHalt(group.halt),
       )
     )
       return null
-    return value as unknown as CachedCatalog
+    const snapshot = value as unknown as CachedCatalog
+    return {
+      ...snapshot,
+      data: {
+        ...snapshot.data,
+        groups: snapshot.data.groups.map((group) => ({
+          ...group,
+          halt: group.halt ?? null,
+        })),
+      },
+    }
   } catch {
     return null
   }
@@ -85,6 +108,8 @@ export function positionLabel(
     return group.live ? "En attente d’un point" : "Pas de position"
   if (freshness === "unconfigured") return "Position indisponible"
   if (freshness === "hidden") return "Position trop ancienne"
+  const halt = visibleHalt(group, catalog, now)
+  if (halt) return publicHaltLabel(halt, now)
   if (freshness === "aging") return "Position ancienne"
   return group.live && group.position?.source === "referent"
     ? "En direct"
@@ -118,16 +143,20 @@ export function navigationUrl(
     ? `https://maps.apple.com/?daddr=${coordinates}&dirflg=w`
     : `https://www.google.com/maps/dir/?api=1&destination=${coordinates}&travelmode=walking`
 }
-/** A member of the group is broadcasting and the point is fresh. */
+/**
+ * A member of the group is broadcasting and the point is fresh. During a
+ * break or a pause the group stands still, so an ageing point still counts.
+ */
 export function isLiveNow(
   group: PublicGroup,
   catalog: PublicCatalog,
   now: number,
 ) {
   return (
-    group.live &&
-    group.position?.source === "referent" &&
-    positionFreshness(group.position, catalog.policy, now) === "recent"
+    (group.live &&
+      group.position?.source === "referent" &&
+      positionFreshness(group.position, catalog.policy, now) === "recent") ||
+    visibleHalt(group, catalog, now) !== null
   )
 }
 /**

@@ -44,6 +44,7 @@ const group = (
   live,
   canObserve,
   position: value,
+  halt: null,
 })
 const policy = { freshForMs: 600_000, hideAfterMs: 3_600_000 }
 const catalog = (groups: PublicGroup[]): PublicCatalog => ({

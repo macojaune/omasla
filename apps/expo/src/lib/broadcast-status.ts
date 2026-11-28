@@ -147,6 +147,8 @@ export interface WarningInput {
   deadline: Deadline
   /** A handoff proposed by this phone waits for the other member. */
   handoffPending: boolean
+  /** Break or pause: a still phone sends few points, so a late point is expected. */
+  halted?: boolean
 }
 
 const toneRank: Record<WarningTone, number> = { danger: 0, warning: 1, info: 2 }
@@ -192,7 +194,8 @@ export function broadcastWarnings(input: WarningInput): BroadcastWarning[] {
     })
   if (
     !input.offline &&
-    (input.point.kind === "late" || input.point.kind === "missing")
+    ((input.point.kind === "late" && !input.halted) ||
+      input.point.kind === "missing")
   )
     list.push({
       key: "point",
