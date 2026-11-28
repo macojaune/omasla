@@ -56,6 +56,10 @@ export async function readCatalog(ctx: QueryCtx): Promise<PublicCatalog> {
       live: Boolean(live),
       canObserve: !live,
       position: publicPosition(position),
+      halt:
+        live && session.halt
+          ? { kind: session.halt.kind, since: session.halt.since }
+          : null,
     })
   }
   result.groups.sort((a, b) => a.title.localeCompare(b.title, "fr"))

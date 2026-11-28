@@ -1,7 +1,11 @@
 import { v } from "convex/values"
 
 import { mutation } from "./_generated/server"
-import { endSession, requireEmitter } from "./lib/live"
+import {
+  endSession,
+  HALT_RELEASE_DISTANCE_METERS,
+  requireEmitter,
+} from "./lib/live"
 import {
   coordinates,
   fail,
@@ -220,6 +224,22 @@ export const ingest = mutation({
         : {}),
       ...(args.speedMps !== undefined ? { speedMps: args.speedMps } : {}),
     })
+    // A break or pause ends once the group has moved on; without a reference
+    // point yet (declared before the first point), this point becomes it.
+    let halt = session.halt
+    if (halt) {
+      if (halt.latitude === undefined || halt.longitude === undefined)
+        halt = { ...halt, latitude: args.latitude, longitude: args.longitude }
+      else if (
+        distanceMeters(
+          args.latitude,
+          args.longitude,
+          halt.latitude,
+          halt.longitude,
+        ) > HALT_RELEASE_DISTANCE_METERS
+      )
+        halt = undefined
+    }
     await ctx.db.patch(session._id, {
       lastPositionId: id,
       lastObservedAt: args.observedAt,
@@ -227,6 +247,7 @@ export const ingest = mutation({
       zoneOutsideSince,
       speedOverSince,
       speedWarningAt,
+      ...(halt !== session.halt ? { halt } : {}),
     })
     await ctx.db.patch(session.groupId, { lastPositionId: id })
     return {

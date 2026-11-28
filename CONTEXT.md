@@ -25,6 +25,16 @@ Le téléphone du référent qui assure actuellement le suivi d'un groupe. Un se
 La période pendant laquelle un groupe est suivi par un référent habilité. Elle donne priorité au suivi GPS et bloque les déclarations publiques, indépendamment de l'âge du dernier relevé.
 _Éviter_ : Dernier point récent, présence d'un utilisateur connecté.
 
+**Break** :
+Un moment où le groupe s'arrête et joue sur place pour le public, avant de repartir ou de faire une pause. C'est le bon moment pour le rejoindre. L'émetteur actif le déclare pendant la session live ; le public voit « En break · joue sur place depuis X min ».
+_Éviter_ : Pause, arrêt du live.
+
+**Pause** :
+Un arrêt long pendant lequel le groupe ne joue plus (repos, repas). L'émetteur actif la déclare pendant la session live ; le public voit « En pause depuis X min ».
+_Éviter_ : Break, fin de live.
+
+Un break ou une pause ne suspend pas la session live : la diffusion, ses relevés et ses arrêts automatiques continuent. L'émetteur revient « En marche » à la main ; l'état se termine aussi de lui-même dès qu'un relevé accepté s'éloigne de plus de 150 m de la position au moment de la déclaration, et à la fin du live. Une passation conserve l'état en cours.
+
 **Relevé GPS** :
 Une mesure datée de la position de l'émetteur pendant une session. Le moment de sa mesure est distinct du moment où elle devient disponible pour les autres utilisateurs.
 

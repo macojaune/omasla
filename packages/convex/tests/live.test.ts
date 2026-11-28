@@ -1073,3 +1073,200 @@ describe("races and operational views", () => {
     ).rejects.toThrow("LOCAL_FIXTURES_DISABLED")
   })
 })
+
+describe("break and pause", () => {
+  const halt = (
+    session: { id: Id<"liveSessions">; generation: number },
+    kind: "break" | "pause" | null,
+    deviceId = "alice-phone",
+  ) => ({
+    sessionId: session.id,
+    deviceId,
+    generation: session.generation,
+    kind,
+  })
+  // About 111 m per 0.001° of latitude.
+  const north = (meters: number) => 16.24 + meters / 111_195
+  const catalogHalt = async (
+    t: Awaited<ReturnType<typeof setup>>["t"],
+    groupId: Id<"groups">,
+  ) =>
+    (await t.query(api.catalog.list, {})).groups.find(
+      (group) => group.id === groupId,
+    )?.halt
+  it("lets only the current emitter declare a break and shows it publicly while live", async () => {
+    const { t, alice, bob, publicUser, start, groupId, otherGroup } =
+      await setup()
+    const session = await start()
+    await alice.mutation(api.telemetry.ingest, point(session))
+    expect(await catalogHalt(t, groupId)).toBeNull()
+    await expect(
+      bob.mutation(api.sessions.setHalt, halt(session, "break")),
+    ).rejects.toThrow("EMITTER_REVOKED")
+    await expect(
+      publicUser.mutation(api.sessions.setHalt, halt(session, "break")),
+    ).rejects.toThrow("EMITTER_REVOKED")
+    await expect(
+      alice.mutation(api.sessions.setHalt, halt(session, "break", "other")),
+    ).rejects.toThrow("EMITTER_REVOKED")
+    await expect(
+      alice.mutation(api.sessions.setHalt, {
+        ...halt(session, "break"),
+        generation: 2,
+      }),
+    ).rejects.toThrow("EMITTER_REVOKED")
+    await expect(
+      t.mutation(api.sessions.setHalt, halt(session, "break")),
+    ).rejects.toThrow("AUTH_REQUIRED")
+    const view = await alice.mutation(
+      api.sessions.setHalt,
+      halt(session, "break"),
+    )
+    expect(view.halt).toEqual({ kind: "break", since: now })
+    expect(await catalogHalt(t, groupId)).toEqual({
+      kind: "break",
+      since: now,
+    })
+    expect(await catalogHalt(t, otherGroup)).toBeNull()
+    const catalog = JSON.stringify(await t.query(api.catalog.list, {}))
+    expect(catalog).not.toMatch(/"halt":\{[^}]*latitude/)
+    const mine = await alice.query(api.sessions.mine, {})
+    expect(mine.sessions[0]?.halt).toEqual({ kind: "break", since: now })
+  })
+  it("keeps the start time on repeat, restarts on change and returns to moving by hand", async () => {
+    const { t, alice, start, groupId } = await setup()
+    const session = await start()
+    await alice.mutation(api.sessions.setHalt, halt(session, "break"))
+    vi.advanceTimersByTime(60_000)
+    const repeated = await alice.mutation(
+      api.sessions.setHalt,
+      halt(session, "break"),
+    )
+    expect(repeated.halt?.since).toBe(now)
+    const pause = await alice.mutation(
+      api.sessions.setHalt,
+      halt(session, "pause"),
+    )
+    expect(pause.halt).toEqual({ kind: "pause", since: now + 60_000 })
+    const moving = await alice.mutation(
+      api.sessions.setHalt,
+      halt(session, null),
+    )
+    expect(moving.halt).toBeUndefined()
+    expect(await catalogHalt(t, groupId)).toBeNull()
+  })
+  it("ends a break once an accepted point is more than 150 m from where it was declared", async () => {
+    const { t, alice, start, groupId } = await setup()
+    const session = await start()
+    await alice.mutation(api.telemetry.ingest, point(session))
+    await alice.mutation(api.sessions.setHalt, halt(session, "break"))
+    vi.advanceTimersByTime(15_000)
+    await alice.mutation(
+      api.telemetry.ingest,
+      point(session, "sample-2", { latitude: north(120) }),
+    )
+    expect((await catalogHalt(t, groupId))?.kind).toBe("break")
+    vi.advanceTimersByTime(15_000)
+    // A point refused for its accuracy does not end the break.
+    await alice.mutation(
+      api.telemetry.ingest,
+      point(session, "sample-3", { latitude: north(400), accuracyMeters: 80 }),
+    )
+    expect((await catalogHalt(t, groupId))?.kind).toBe("break")
+    vi.advanceTimersByTime(15_000)
+    const moved = await alice.mutation(
+      api.telemetry.ingest,
+      point(session, "sample-4", { latitude: north(160) }),
+    )
+    expect(moved.accepted).toBe(true)
+    expect(await catalogHalt(t, groupId)).toBeNull()
+    expect(
+      (await t.query(api.catalog.list, {})).groups.find((g) => g.id === groupId)
+        ?.live,
+    ).toBe(true)
+  })
+  it("anchors a pause declared before the first point on the next accepted point", async () => {
+    const { t, alice, start, groupId } = await setup()
+    const session = await start()
+    await alice.mutation(api.sessions.setHalt, halt(session, "pause"))
+    await alice.mutation(
+      api.telemetry.ingest,
+      point(session, "sample-1", { latitude: north(500) }),
+    )
+    expect((await catalogHalt(t, groupId))?.kind).toBe("pause")
+    vi.advanceTimersByTime(15_000)
+    await alice.mutation(
+      api.telemetry.ingest,
+      point(session, "sample-2", { latitude: north(600) }),
+    )
+    expect((await catalogHalt(t, groupId))?.kind).toBe("pause")
+    vi.advanceTimersByTime(15_000)
+    await alice.mutation(
+      api.telemetry.ingest,
+      point(session, "sample-3", { latitude: north(700) }),
+    )
+    expect(await catalogHalt(t, groupId)).toBeNull()
+  })
+  it("ends with the session and refuses a change once it has ended", async () => {
+    const { t, alice, start, groupId } = await setup()
+    const session = await start()
+    await alice.mutation(api.sessions.setHalt, halt(session, "pause"))
+    const stopped = await alice.mutation(api.sessions.stop, {
+      sessionId: session.id,
+      deviceId: session.deviceId,
+      generation: session.generation,
+      reason: "manual",
+    })
+    expect(stopped.halt).toBeUndefined()
+    expect(await catalogHalt(t, groupId)).toBeNull()
+    await t.run(async (ctx) => {
+      expect((await ctx.db.get(session.id))?.halt).toBeUndefined()
+    })
+    await expect(
+      alice.mutation(api.sessions.setHalt, halt(session, "break")),
+    ).rejects.toThrow("SESSION_ENDED")
+  })
+  it("is not shown once the session has expired, even before the scheduled stop", async () => {
+    const { t, alice, start, groupId } = await setup()
+    const session = await start()
+    await alice.mutation(api.sessions.setHalt, halt(session, "break"))
+    await t.run(async (ctx) => {
+      await ctx.db.patch(session.id, { expiresAt: now + 1000 })
+    })
+    vi.setSystemTime(now + 2000)
+    expect(await catalogHalt(t, groupId)).toBeNull()
+    await expect(
+      alice.mutation(api.sessions.setHalt, halt(session, null)),
+    ).rejects.toThrow("SESSION_ENDED")
+  })
+  it("keeps the current state through a handoff, and only the new emitter may change it", async () => {
+    const { t, alice, bob, bobId, start, groupId } = await setup()
+    const session = await start()
+    await alice.mutation(api.sessions.setHalt, halt(session, "break"))
+    await alice.mutation(api.sessions.offerHandoff, {
+      sessionId: session.id,
+      deviceId: session.deviceId,
+      generation: 1,
+      targetAccountId: bobId,
+    })
+    vi.advanceTimersByTime(30_000)
+    const next = await bob.mutation(api.sessions.acceptHandoff, {
+      sessionId: session.id,
+      deviceId: "bob-phone",
+      generation: 1,
+    })
+    expect(next.halt).toEqual({ kind: "break", since: now })
+    expect(await catalogHalt(t, groupId)).toEqual({
+      kind: "break",
+      since: now,
+    })
+    await expect(
+      alice.mutation(api.sessions.setHalt, halt(session, null)),
+    ).rejects.toThrow("EMITTER_REVOKED")
+    const moving = await bob.mutation(
+      api.sessions.setHalt,
+      halt(next, null, "bob-phone"),
+    )
+    expect(moving.halt).toBeUndefined()
+  })
+})
