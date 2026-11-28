@@ -9,11 +9,12 @@ import Svg, { Path } from "react-native-svg"
 
 import type { PublicGroup } from "@omasla/convex"
 
+import type { BannerState } from "~/lib/map-view"
 import { groupIdentity } from "~/lib/group-identity"
 import { usePalette } from "~/theme/ui"
 import GroupEmblem from "./group-emblem"
 
-export type GroupBannerState = "live" | "community" | "aging" | "legacy"
+export type GroupBannerState = BannerState
 
 export const GROUP_BANNER_HEIGHT = 96
 export const GROUP_BANNER_COMPACT_HEIGHT = 64
@@ -46,6 +47,8 @@ function shortAge(age: string) {
 
 const stateLabels: Record<GroupBannerState, string> = {
   live: "En direct",
+  break: "En break",
+  pause: "En pause",
   community: "Signalé",
   aging: "Ancien",
   legacy: "Dernier point",
@@ -53,6 +56,9 @@ const stateLabels: Record<GroupBannerState, string> = {
 // Read on the group's own colour, whatever the theme.
 const statusDots: Record<GroupBannerState, string> = {
   live: "#3DDC84",
+  // A break is the moment to join: the brightest dot on the map.
+  break: "#FFE14D",
+  pause: "#D9D3CA",
   community: "#FFFFFF",
   aging: "#FFD58A",
   legacy: "rgba(255,255,255,0.6)",
@@ -81,7 +87,9 @@ export default function GroupBanner({
   const { fontScale } = useWindowDimensions()
   const identity = groupIdentity(group)
   const isCompact = compact && !selected
-  const live = state === "live"
+  // Still broadcasting during a break or a pause.
+  const live = state === "live" || state === "break" || state === "pause"
+  const halted = state === "break" || state === "pause"
   return (
     <Pressable
       collapsable={false}
@@ -89,7 +97,7 @@ export default function GroupBanner({
       accessible={Boolean(onPress)}
       accessibilityRole="button"
       accessibilityState={{ selected }}
-      accessibilityLabel={`${group.title}. ${label}. ${age}. Voir le groupe`}
+      accessibilityLabel={`${group.title}. ${label}.${halted ? "" : ` ${age}.`} Voir le groupe`}
       onPress={(event) => {
         event.stopPropagation()
         onPress?.()
@@ -161,7 +169,7 @@ export default function GroupBanner({
               <Text
                 numberOfLines={1}
                 maxFontSizeMultiplier={1.5}
-                style={s.statusText}
+                style={[s.statusText, state === "break" && s.breakText]}
               >
                 {stateLabels[state]} · {shortAge(age)}
               </Text>
@@ -250,6 +258,7 @@ const s = StyleSheet.create({
     flexShrink: 1,
     color: "rgba(255,255,255,0.92)",
   },
+  breakText: { fontWeight: "800", color: "#FFFFFF" },
   livePastille: {
     position: "absolute",
     top: -5,

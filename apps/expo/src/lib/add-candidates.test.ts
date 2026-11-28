@@ -33,6 +33,7 @@ const group = (
   title,
   live,
   canObserve: !live,
+  halt: null,
   position: position && live ? { ...position, source: "referent" } : position,
 })
 const catalog: PublicCatalog = {

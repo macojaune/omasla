@@ -29,6 +29,7 @@ const catalog: PublicCatalog = {
       title: "Groupe fictif Élan",
       live: true,
       canObserve: false,
+      halt: null,
       position: {
         id: "fictional-position" as Id<"positions">,
         latitude: 16.24,

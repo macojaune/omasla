@@ -18,6 +18,7 @@ import {
   requireModerator,
   requireReferent,
 } from "./lib/security"
+import { haltKindValidator } from "./schema"
 
 const emitterArgs = {
   sessionId: v.id("liveSessions"),
@@ -99,6 +100,39 @@ export const stop = mutation({
       await endSession(ctx, session, args.reason, account._id),
       account._id,
     )
+  },
+})
+/** Current emitter only: break, pause or back to moving (`null`). The broadcast itself continues. */
+export const setHalt = mutation({
+  args: {
+    ...emitterArgs,
+    kind: v.union(haltKindValidator, v.null()),
+  },
+  handler: async (ctx, args): Promise<SessionView> => {
+    const { account, sid } = await requireAccount(ctx)
+    const session = await ctx.db.get(args.sessionId)
+    if (!session) return fail("SESSION_NOT_FOUND")
+    requireEmitter(session, account._id, args.deviceId, args.generation, sid)
+    if (session.status === "ended" || session.expiresAt <= Date.now())
+      return fail("SESSION_ENDED")
+    await requireReferent(ctx, account._id, session.groupId)
+    // Repeating the current state keeps its start time and reference point.
+    if ((session.halt?.kind ?? null) === args.kind)
+      return sessionView(session, account._id)
+    if (args.kind === null) {
+      await ctx.db.patch(session._id, { halt: undefined })
+      return sessionView({ ...session, halt: undefined }, account._id)
+    }
+    const last = session.lastPositionId
+      ? await ctx.db.get(session.lastPositionId)
+      : null
+    const halt = {
+      kind: args.kind,
+      since: Date.now(),
+      ...(last ? { latitude: last.latitude, longitude: last.longitude } : {}),
+    }
+    await ctx.db.patch(session._id, { halt })
+    return sessionView({ ...session, halt }, account._id)
   },
 })
 export const stopAsModerator = mutation({

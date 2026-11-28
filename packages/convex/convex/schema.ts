@@ -16,6 +16,7 @@ export const endReasonValidator = v.union(
   v.literal("speed"),
   v.literal("revoked"),
 )
+export const haltKindValidator = v.union(v.literal("break"), v.literal("pause"))
 export const policyValidator = v.object({
   freshForMs: v.number(),
   hideAfterMs: v.number(),
@@ -141,6 +142,15 @@ export default defineSchema({
     speedOverSince: v.optional(v.number()),
     speedWarningAt: v.optional(v.number()),
     lastRuleObservedAt: v.optional(v.number()),
+    // Break or pause declared by the emitter. Reference point: last point at declaration time.
+    halt: v.optional(
+      v.object({
+        kind: haltKindValidator,
+        since: v.number(),
+        latitude: v.optional(v.number()),
+        longitude: v.optional(v.number()),
+      }),
+    ),
   })
     .index("by_group", ["groupId"])
     .index("by_account", ["emitterAccountId"])

@@ -8,6 +8,7 @@ import { positionFreshness } from "@omasla/convex"
 import type { CarouselItem } from "~/lib/map-view"
 import { ageLabel, positionLabel } from "~/lib/catalog-model"
 import { groupIdentity } from "~/lib/group-identity"
+import { haltSince, shortHaltLabel, visibleHalt } from "~/lib/halt"
 import { distanceLabel } from "~/lib/map-view"
 import { Label, usePalette } from "~/theme/ui"
 import GroupEmblem from "./group-emblem"
@@ -72,19 +73,22 @@ export default function GroupCarousel({
         const { group, position, state, distance } = item
         const focused = focusedId === group.id
         const label = positionLabel(group, catalog, now)
-        const age = ageLabel(position, now)
+        const halt = visibleHalt(group, catalog, now)
+        const age = halt ? haltSince(halt, now) : ageLabel(position, now)
         const distanceText = distance === null ? null : distanceLabel(distance)
         const color =
-          state === "live"
-            ? c.success
-            : positionFreshness(position, catalog.policy, now) === "aging"
-              ? c.warning
-              : c.ink
+          halt?.kind === "pause"
+            ? c.muted
+            : state === "live"
+              ? c.success
+              : positionFreshness(position, catalog.policy, now) === "aging"
+                ? c.warning
+                : c.ink
         return (
           <Pressable
             accessibilityRole="button"
             accessibilityState={{ selected: focused }}
-            accessibilityLabel={`${group.title}. ${label}, ${age}${distanceText ? `, à ${distanceText}` : ""}. Ouvrir la fiche`}
+            accessibilityLabel={`${group.title}. ${label}${halt ? "" : `, ${age}`}${distanceText ? `, à ${distanceText}` : ""}. Ouvrir la fiche`}
             onPress={() => onSelect(group)}
             style={({ pressed }) => [
               s.card,
@@ -117,9 +121,14 @@ export default function GroupCarousel({
               </Label>
               <Label
                 numberOfLines={largeText ? 2 : 1}
-                style={{ fontSize: 13, lineHeight: 18, color }}
+                style={{
+                  fontSize: 13,
+                  lineHeight: 18,
+                  color,
+                  fontWeight: halt?.kind === "break" ? "700" : "400",
+                }}
               >
-                {label}
+                {halt ? shortHaltLabel(halt.kind) : label}
                 {distanceText ? ` · ${distanceText}` : ""}
               </Label>
               <Label

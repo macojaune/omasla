@@ -20,12 +20,21 @@ export interface PublicPosition {
   receivedAt: number
   timestampBasis: "observed" | "received"
 }
+/** Break: the group plays in place for the public. Pause: a long stop, the group no longer plays. */
+export type HaltKind = "break" | "pause"
+export interface HaltView {
+  kind: HaltKind
+  /** Server time at which the emitter declared this state. */
+  since: number
+}
 export interface PublicGroup {
   id: Id<"groups">
   title: string
   live: boolean
   canObserve: boolean
   position: PublicPosition | null
+  /** Only while the group is live; `null` means it is moving (or not live). */
+  halt: HaltView | null
 }
 export interface PublicCatalog {
   serverNow: number
@@ -55,6 +64,7 @@ export interface SessionView {
   isEmitter: boolean
   handoffToAccountId?: Id<"accounts">
   speedWarningAt?: number
+  halt?: HaltView
 }
 export interface TrackingPolicy extends FreshnessPolicy {
   maxDurationMs: number

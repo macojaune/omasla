@@ -3,6 +3,12 @@ import type { MutationCtx } from "../_generated/server"
 import type { EndReason, SessionView } from "../../src/contracts"
 import { fail } from "./security"
 
+/**
+ * A break or a pause ends by itself once an accepted point lies further than
+ * this from where the state was declared: the group has moved on.
+ */
+export const HALT_RELEASE_DISTANCE_METERS = 150
+
 export function sessionView(
   session: Doc<"liveSessions">,
   accountId: Id<"accounts">,
@@ -25,6 +31,9 @@ export function sessionView(
     ...(session.speedWarningAt !== undefined
       ? { speedWarningAt: session.speedWarningAt }
       : {}),
+    ...(session.halt
+      ? { halt: { kind: session.halt.kind, since: session.halt.since } }
+      : {}),
   }
 }
 export async function endSession(
@@ -41,6 +50,7 @@ export async function endSession(
     endReason: reason,
     ...(actorId ? { endedBy: actorId } : {}),
     handoffToAccountId: undefined,
+    halt: undefined,
   })
   const group = await ctx.db.get(session.groupId)
   if (group?.activeSessionId === session._id)
@@ -60,6 +70,7 @@ export async function endSession(
     endReason: reason,
     ...(actorId ? { endedBy: actorId } : {}),
     handoffToAccountId: undefined,
+    halt: undefined,
   }
 }
 export function requireEmitter(

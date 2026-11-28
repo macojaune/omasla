@@ -1,7 +1,8 @@
 import type { PublicCatalog, PublicGroup, PublicPosition } from "@omasla/convex"
 import { positionFreshness } from "@omasla/convex"
 
-import { normalizeSearch, visiblePosition } from "./catalog-model"
+import { isLiveNow, normalizeSearch, visiblePosition } from "./catalog-model"
+import { visibleHalt } from "./halt"
 
 /** MapLibre visible region: [west, south, east, north] in degrees. */
 export type Bounds = [west: number, south: number, east: number, north: number]
@@ -19,14 +20,30 @@ export function spotState(
   catalog: PublicCatalog,
   now: number,
 ): SpotState {
-  const freshness = positionFreshness(group.position, catalog.policy, now)
-  if (
-    group.live &&
-    group.position?.source === "referent" &&
-    freshness === "recent"
-  )
-    return "live"
+  if (isLiveNow(group, catalog, now)) return "live"
   return visiblePosition(group, catalog, now) ? "seen" : "unseen"
+}
+
+/** Map flag state: a break or pause is shown over the age of a still point. */
+export type BannerState =
+  | "live"
+  | "break"
+  | "pause"
+  | "community"
+  | "aging"
+  | "legacy"
+export function bannerState(
+  group: PublicGroup,
+  position: PublicPosition,
+  catalog: PublicCatalog,
+  now: number,
+): BannerState {
+  const halt = visibleHalt(group, catalog, now)
+  if (halt) return halt.kind
+  if (positionFreshness(position, catalog.policy, now) === "aging")
+    return "aging"
+  if (group.live && position.source === "referent") return "live"
+  return position.source === "community" ? "community" : "legacy"
 }
 
 export function spotCounts(catalog: PublicCatalog, now: number) {

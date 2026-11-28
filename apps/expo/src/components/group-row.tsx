@@ -4,6 +4,7 @@ import type { PublicCatalog, PublicGroup } from "@omasla/convex"
 import { positionFreshness } from "@omasla/convex"
 
 import { ageLabel, isLiveNow, positionLabel } from "~/lib/catalog-model"
+import { visibleHalt } from "~/lib/halt"
 import { Icon, Label, usePalette } from "~/theme/ui"
 import FavoriteStar, { StarGlyph } from "./favorite-star"
 import GroupEmblem from "./group-emblem"
@@ -28,13 +29,17 @@ export default function GroupRow({
   const c = usePalette()
   const freshness = positionFreshness(group.position, catalog.policy, now)
   const live = isLiveNow(group, catalog, now)
-  const color = live
-    ? c.success
-    : freshness === "recent"
-      ? c.success
-      : freshness === "aging"
-        ? c.warning
-        : c.muted
+  const halt = visibleHalt(group, catalog, now)
+  const color =
+    halt?.kind === "pause"
+      ? c.muted
+      : live
+        ? c.success
+        : freshness === "recent"
+          ? c.success
+          : freshness === "aging"
+            ? c.warning
+            : c.muted
   return (
     <View style={[s.row, { borderBottomColor: c.line }]}>
       <Pressable
@@ -71,7 +76,14 @@ export default function GroupRow({
             </Label>
             {favorite && !onToggleFavorite && <StarGlyph filled size={15} />}
           </View>
-          <Label style={{ fontSize: 13, lineHeight: 19, color }}>
+          <Label
+            style={{
+              fontSize: 13,
+              lineHeight: 19,
+              color,
+              fontWeight: halt?.kind === "break" ? "700" : "400",
+            }}
+          >
             {positionLabel(group, catalog, now)}
           </Label>
           {group.position && freshness !== "hidden" && (
