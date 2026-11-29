@@ -80,10 +80,11 @@ export function AddPositionDialog({
   const { status, accessToken } = useBrowserAuth()
   const {
     error: locationError,
+    permissionHint,
     isLocating,
     requestPosition,
     reset,
-  } = useGeolocation()
+  } = useGeolocation(isOpen)
   const [selectedGroup, setSelectedGroup] = useState("")
   const [isSubmitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -243,7 +244,7 @@ export function AddPositionDialog({
               setSelectedGroup(event.target.value)
               setError(null)
             }}
-            className="h-11 w-full rounded-md border bg-background px-3"
+            className="bg-background h-11 w-full rounded-md border px-3"
           >
             <option value="">Sélectionner un groupe</option>
             {catalog.data?.groups.map((group) => (
@@ -262,9 +263,17 @@ export function AddPositionDialog({
               la déclaration est bloquée.
             </p>
           )}
+          {permissionHint && permissionHint !== locationError && (
+            <p
+              role="status"
+              className="text-sm text-amber-700 dark:text-amber-400"
+            >
+              {permissionHint}
+            </p>
+          )}
           {status !== "authenticated" ? (
             <>
-              <p className="text-sm text-muted-foreground">
+              <p className="text-muted-foreground text-sm">
                 Un compte est nécessaire pour publier. Ton groupe sélectionné
                 sera conservé pendant la connexion.
               </p>
@@ -276,10 +285,12 @@ export function AddPositionDialog({
               </Button>
             </>
           ) : (
-            <p className="text-sm text-muted-foreground">
-              La localisation sera demandée à l’envoi. Aucun ancien relevé ne
-              sera publié et l’heure ne peut pas être modifiée.
-            </p>
+            !permissionHint && (
+              <p className="text-muted-foreground text-sm">
+                La localisation sera demandée à l’envoi. Aucun ancien relevé ne
+                sera publié et l’heure ne peut pas être modifiée.
+              </p>
+            )
           )}
           {!catalog.online && (
             <p
