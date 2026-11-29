@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { ScrollView, StyleSheet, View } from "react-native"
+import { Linking, ScrollView, StyleSheet, View } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { useRouter } from "expo-router"
 import { useConvexAuth } from "convex/react"
@@ -28,6 +28,7 @@ import {
   usePalette,
 } from "~/theme/ui"
 import { useNativeAuth } from "~/utils/auth"
+import { getBaseUrl } from "~/utils/base-url"
 
 const guestBenefits = [
   "Ajoute la position d’un groupe que tu vois passer.",
@@ -73,6 +74,14 @@ export default function Moi() {
       )
     } finally {
       setBusy(false)
+    }
+  }
+  async function openWebsite() {
+    setError(null)
+    try {
+      await Linking.openURL(getBaseUrl())
+    } catch {
+      setError("Le site Omasla ne peut pas s’ouvrir pour le moment.")
     }
   }
   const groups = tracking.mine?.groups ?? []
@@ -192,6 +201,11 @@ export default function Moi() {
           </>
         )}
         {error && <Notice tone="error">{error}</Notice>}
+        <Button
+          title="Ouvrir le site Omasla"
+          variant="secondary"
+          onPress={() => void openWebsite()}
+        />
         <MapSources />
       </ScrollView>
     </SafeAreaView>
