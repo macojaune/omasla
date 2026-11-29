@@ -405,13 +405,14 @@ export default function BroadcastCard({
       ]}
     >
       <View style={s.headerRow}>
-        <AnimatedBadge
-          status="success"
-          pulse={running && !pendingStop && session.status === "active"}
-          style={{ backgroundColor: c.successSoft }}
-        >
-          {ownDevice ? "TU DIFFUSES" : "EN DIRECT"}
-        </AnimatedBadge>
+        <View style={[s.badgeSurface, { backgroundColor: c.successSoft }]}>
+          <AnimatedBadge
+            status="success"
+            pulse={running && !pendingStop && session.status === "active"}
+          >
+            {ownDevice ? "TU DIFFUSES" : "EN DIRECT"}
+          </AnimatedBadge>
+        </View>
         <Label style={[s.small, { color: ink.muted }]}>
           {formatElapsed(now - session.startedAt)}
         </Label>
@@ -594,6 +595,7 @@ const s = StyleSheet.create({
     justifyContent: "space-between",
     gap: 12,
   },
+  badgeSurface: { borderRadius: 999 },
   dot: { width: 9, height: 9, borderRadius: 5 },
   groupRow: { flexDirection: "row", alignItems: "center", gap: 14 },
   groupTitle: {
