@@ -13,6 +13,8 @@ import { useQuery } from "convex/react"
 import type { Id, PublicGroup, SessionView } from "@omasla/convex"
 import { api } from "@omasla/convex"
 
+import { AnimatedBadge } from "~/beui/components/animated-badge"
+
 import type { HaltChoice } from "~/lib/halt"
 import type { useLocationHandler } from "~/lib/useLocation"
 import type { IconName } from "~/theme/ui"
@@ -40,7 +42,6 @@ const ink = {
   muted: "#B5ADA2",
   tile: "rgba(255,255,255,0.08)",
   live: "#15784A",
-  liveDot: "#7DD3A8",
   stop: "#E2381F",
   danger: "#FF9A87",
   warning: "#EBBD72",
@@ -404,12 +405,13 @@ export default function BroadcastCard({
       ]}
     >
       <View style={s.headerRow}>
-        <View style={[s.pill, { backgroundColor: ink.live }]}>
-          <View style={[s.dot, { backgroundColor: ink.liveDot }]} />
-          <Text style={s.pillText}>
-            {ownDevice ? "TU DIFFUSES" : "EN DIRECT"}
-          </Text>
-        </View>
+        <AnimatedBadge
+          status="success"
+          pulse={running && !pendingStop && session.status === "active"}
+          style={{ backgroundColor: c.successSoft }}
+        >
+          {ownDevice ? "TU DIFFUSES" : "EN DIRECT"}
+        </AnimatedBadge>
         <Label style={[s.small, { color: ink.muted }]}>
           {formatElapsed(now - session.startedAt)}
         </Label>
@@ -591,21 +593,6 @@ const s = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     gap: 12,
-  },
-  pill: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    borderRadius: 999,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-  },
-  pillText: {
-    color: "#FFFFFF",
-    fontSize: 13,
-    lineHeight: 17,
-    fontWeight: "800",
-    letterSpacing: 0.4,
   },
   dot: { width: 9, height: 9, borderRadius: 5 },
   groupRow: { flexDirection: "row", alignItems: "center", gap: 14 },
