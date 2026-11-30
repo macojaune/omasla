@@ -181,7 +181,10 @@ export default function Groups() {
               favorite={favorites.set.has(item.id)}
               onToggleFavorite={() => favorites.toggle(item.id)}
               onPress={() =>
-                router.navigate({ pathname: "/", params: { groupId: item.id } })
+                router.push({
+                  pathname: "/groupes/[id]",
+                  params: { id: item.id },
+                })
               }
             />
           ) : null
