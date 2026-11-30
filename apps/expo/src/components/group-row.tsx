@@ -44,7 +44,7 @@ export default function GroupRow({
     <View style={[s.row, { borderBottomColor: c.line }]}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${group.title}${favorite ? ", dans Mes groupes" : ""}. ${positionLabel(group, catalog, now)}. Voir sur la carte`}
+        accessibilityLabel={`${group.title}${favorite ? ", dans Mes groupes" : ""}. ${positionLabel(group, catalog, now)}. Ouvrir la fiche`}
         onPress={onPress}
         style={({ pressed }) => [
           s.main,

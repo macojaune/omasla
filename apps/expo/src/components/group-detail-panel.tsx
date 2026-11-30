@@ -131,13 +131,11 @@ export default function GroupDetailPanel({
               ? capitalize(ageLabel(group.position, now))
               : `${source} · ${ageLabel(group.position, now)}`}
           </Label>
-        ) : (
+        ) : group.live ? (
           <Label muted style={{ fontSize: 15, lineHeight: 22 }}>
-            {group.live
-              ? "Le membre du groupe vient de lancer le direct. Son premier point arrive."
-              : "Aucune position partagée pour le moment. Le groupe reste dans l’annuaire."}
+            En attente du premier point du groupe.
           </Label>
-        )}
+        ) : null}
       </Card>
       {action.primary === "go" && (
         <View style={{ gap: 10 }}>
