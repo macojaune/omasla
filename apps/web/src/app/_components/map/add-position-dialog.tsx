@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
+import { getRouteApi } from "@tanstack/react-router"
 import { ConvexHttpClient } from "convex/browser"
 import { ConvexError } from "convex/values"
 import { Loader2 } from "lucide-react"
@@ -24,6 +25,7 @@ import { useBrowserAuth } from "~/auth/browser"
 import { env } from "~/env"
 import { useGeolocation } from "~/hooks/useGeolocation"
 
+const mapRoute = getRouteApi("/map")
 const draftKey = "omasla-observation-draft"
 const networkAvailable = () => navigator.onLine
 interface Draft {
@@ -77,6 +79,7 @@ export function AddPositionDialog({
   onOpenChange: (open: boolean) => void
   catalog: CatalogState
 }) {
+  const { declaration } = mapRoute.useSearch()
   const { status, accessToken } = useBrowserAuth()
   const {
     error: locationError,
@@ -100,9 +103,8 @@ export function AddPositionDialog({
     if (saved) {
       setSelectedGroup(saved.groupId)
     }
-    if (new URLSearchParams(window.location.search).get("declaration") === "1")
-      onOpenChange(true)
-  }, [onOpenChange])
+    if (declaration === 1) onOpenChange(true)
+  }, [declaration, onOpenChange])
 
   const attempt = useRef(0)
   useEffect(() => {
