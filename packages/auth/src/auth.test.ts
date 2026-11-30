@@ -27,6 +27,7 @@ import type * as ExchangeModule from "../../../apps/web/src/app/api/auth/native/
 import type * as AuthModule from "./config"
 import type * as NativeModule from "./native"
 import type * as TokenModule from "./tokens"
+import * as clerkConfiguration from "../../../apps/web/src/auth/clerk/env"
 import {
   bearerSession,
   proofChallenge,
@@ -464,4 +465,31 @@ describe("web signout failure and retry", () => {
     expect(provider.post).not.toHaveBeenCalled()
     expect(await auth.validateToken(`Bearer ${sessionToken}`)).not.toBeNull()
   })
+})
+
+it("closes the replaced Auth.js flow on a Clerk deployment", async () => {
+  vi.spyOn(clerkConfiguration, "readClerkConfiguration").mockReturnValue({
+    secretKey: "sk_test_placeholder",
+    issuer: "https://fixture.clerk.accounts.dev",
+    party: "http://localhost:3000",
+  })
+  const request = new Request("http://localhost:3000/api/auth/callback/google")
+  const results = [
+    await callback.GET(request, {
+      params: Promise.resolve({ nextauth: ["callback", "google"] }),
+    }),
+    await callback.POST(new Request(request, { method: "POST" })),
+    await exchange.POST(
+      new Request("http://localhost:3000/api/auth/native/exchange", {
+        method: "POST",
+      }),
+    ),
+  ]
+  for (const response of results) {
+    expect(response.status).toBe(410)
+    expect(response.headers.has("Location")).toBe(false)
+    expect(response.headers.has("Set-Cookie")).toBe(false)
+  }
+  expect(provider.get).not.toHaveBeenCalled()
+  expect(provider.post).not.toHaveBeenCalled()
 })

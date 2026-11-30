@@ -19,8 +19,10 @@ import {
 import { authRequestContext } from "@omasla/auth/request-context"
 import { sessionId } from "@omasla/auth/tokens"
 
+import { clerkEnabled } from "../../../../auth/clerk.server"
 
 export const POST = async (req: Request) => {
+  if (clerkEnabled()) return new Response(null, { status: 410 })
   if (new URL(req.url).pathname === "/api/auth/signout") {
     const form = req.headers
       .get("content-type")
@@ -74,6 +76,7 @@ export const GET = async (
   req: Request,
   props: { params: Promise<{ nextauth: string[] }> },
 ) => {
+  if (clerkEnabled()) return new Response(null, { status: 410 })
   const action = (await props.params).nextauth[0]
   const search = new URL(req.url).searchParams
   // The former arbitrary redirect + session_token URL bridge is closed.

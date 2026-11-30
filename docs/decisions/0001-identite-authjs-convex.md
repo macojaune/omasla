@@ -1,7 +1,7 @@
 # Identité Auth.js et autorisation Convex
 
 Date : 13 octobre 2026. Tickets : MAR-413, MAR-414, MAR-367.
-Statut : décision technique implémentée localement ; intégration fournisseur, infrastructure et téléphones physiques à valider avant livraison.
+Cette décision décrit le mode Auth.js historique. Pour les environnements équipés de Clerk, la décision en vigueur est [Clerk pour l’identité Omasla](0002-clerk-pour-identite.md).
 
 ## Décision
 
