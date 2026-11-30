@@ -2,4 +2,10 @@ import { createFileRoute } from "@tanstack/react-router"
 
 import MapPage from "~/app/map/page"
 
-export const Route = createFileRoute("/map")({ component: MapPage })
+export const Route = createFileRoute("/map")({
+  validateSearch: (search: Record<string, unknown>): { declaration?: number } =>
+    search.declaration === 1 || search.declaration === "1"
+      ? { declaration: 1 }
+      : {},
+  component: MapPage,
+})
