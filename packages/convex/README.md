@@ -116,4 +116,4 @@ Le premier appel affiche le nombre de groupes à insérer. Le second sauvegarde 
 
 Réserver cette instance à la répétition pendant les trois appels. Si le CLI est interrompu pendant l’import, vérifier dans son tableau de bord local que l’opération est terminée avant de retirer le fichier `.convex/local/default/catalog-rehearsal.lock` et de relancer. Pour vérifier le retour arrière sur cette instance, restaurer l’archive `before.zip` indiquée avec `pnpm exec convex import --replace-all before.zip`, puis comparer le catalogue et les identifiants avec l’état initial. Conserver ensemble l’archive et le mapping de la même étape.
 
-La [répétition des positions historiques et le plan de bascule](../../docs/repetition-historique.md) couvrent le delta par identifiant, les six statistiques historiques et la restauration sur une instance locale isolée.
+La [répétition des positions historiques et le plan de bascule](../../docs/repetition-historique.md) décrivent la conservation intégrale des deux archives privées, les indicateurs de données manquantes, les six statistiques et la restauration sur une instance isolée.

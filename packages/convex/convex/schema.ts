@@ -39,6 +39,41 @@ export const policyValidator = v.object({
 })
 
 export default defineSchema({
+  // Read by the offline archive verifier. Operational queries and jobs use their own tables.
+  legacyArchiveSources: defineTable({
+    sourceKey: v.string(),
+    format: v.union(v.literal("convex_snapshot"), v.literal("jsonl_directory")),
+    coverage: v.literal("unknown"),
+    referenceSources: v.array(v.string()),
+    files: v.array(
+      v.object({
+        tableName: v.string(),
+        rowCount: v.number(),
+        batchCount: v.number(),
+        sha256: v.string(),
+      }),
+    ),
+  }).index("by_source", ["sourceKey"]),
+  legacyArchiveBatches: defineTable({
+    sourceKey: v.string(),
+    tableName: v.string(),
+    batchIndex: v.number(),
+    rows: v.array(
+      v.object({
+        raw: v.string(),
+        flags: v.array(
+          v.union(
+            v.literal("group_not_in_source"),
+            v.literal("group_not_in_archives"),
+            v.literal("owner_not_in_source"),
+            v.literal("owner_not_in_archives"),
+            v.literal("observation_time_unknown"),
+          ),
+        ),
+      }),
+    ),
+    sha256: v.string(),
+  }).index("by_source_table_batch", ["sourceKey", "tableName", "batchIndex"]),
   // Legacy rows and their identifiers are retained. isLive is only a compatibility projection.
   groups: defineTable({
     title: v.string(),
