@@ -130,6 +130,15 @@ export default function GroupDetailPanel({
             {label === "Signalée par le public"
               ? capitalize(ageLabel(group.position, now))
               : `${source} · ${ageLabel(group.position, now)}`}
+            {" · "}
+            {group.position.observedAt === null ? "Reçu à " : "Relevé à "}
+            {new Date(
+              group.position.observedAt ?? group.position.receivedAt,
+            ).toLocaleTimeString("fr-FR", {
+              hour: "2-digit",
+              minute: "2-digit",
+              timeZone: "America/Guadeloupe",
+            })}
           </Label>
         ) : group.live ? (
           <Label muted style={{ fontSize: 15, lineHeight: 22 }}>
