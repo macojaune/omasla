@@ -215,12 +215,15 @@ export default function MapScreen() {
   useEffect(() => {
     if (params.groupId) {
       setSelectedId(params.groupId)
+      setSheetIndex(0)
       setCamera((value) => ({ kind: "selection", id: value.id + 1 }))
       sheet.current?.snapToIndex(0)
     }
   }, [params.groupId])
   const clearSelection = useCallback(() => {
     setSelectedId(undefined)
+    setSheetIndex(-1)
+    setSettledPanel(null)
     setLocationError(null)
     if (params.groupId) router.setParams({ groupId: undefined })
   }, [params.groupId, router])
@@ -272,6 +275,7 @@ export default function MapScreen() {
   function select(group: PublicGroup) {
     endSearch(false)
     setSelectedId(group.id)
+    setSheetIndex(0)
     setContentHeight(0)
     setCamera((value) => ({ kind: "selection", id: value.id + 1 }))
     setLocationError(null)
@@ -752,45 +756,44 @@ export default function MapScreen() {
         )}
       </View>
 
-      {/* The sheet now only holds a group's card. */}
-      <View
-        pointerEvents="box-none"
-        style={
-          wide
-            ? [s.sidebar, { top: controlsTop, bottom: 16 }]
-            : StyleSheet.absoluteFill
-        }
-      >
-        <BottomSheet
-          ref={sheet}
-          index={params.groupId ? 0 : -1}
-          snapPoints={snapPoints}
-          topInset={wide ? 0 : topInset}
-          accessible={false}
-          handleComponent={renderHandle}
-          enableDynamicSizing={false}
-          enableOverDrag={false}
-          enablePanDownToClose
-          animateOnMount={false}
-          onClose={clearSelection}
-          onChange={(index, position) => {
-            setSheetIndex(index)
-            setSettledPanel({
-              index,
-              top: position + (wide ? 0 : topInset),
-              layout: panelLayout,
-            })
-          }}
-          backgroundStyle={{ backgroundColor: c.surface, borderRadius: 28 }}
-          style={{
-            shadowColor: "#14253D",
-            shadowOpacity: c.isDark ? 0.3 : 0.13,
-            shadowRadius: 22,
-            shadowOffset: { width: 0, height: -3 },
-            elevation: 12,
-          }}
+      {selectedId && (
+        <View
+          pointerEvents="box-none"
+          style={
+            wide
+              ? [s.sidebar, { top: controlsTop, bottom: 16 }]
+              : StyleSheet.absoluteFill
+          }
         >
-          {selectedId ? (
+          <BottomSheet
+            ref={sheet}
+            index={0}
+            snapPoints={snapPoints}
+            topInset={wide ? 0 : topInset}
+            accessible={false}
+            handleComponent={renderHandle}
+            enableDynamicSizing={false}
+            enableOverDrag={false}
+            enablePanDownToClose
+            animateOnMount={!params.groupId}
+            onClose={clearSelection}
+            onChange={(index, position) => {
+              setSheetIndex(index)
+              setSettledPanel({
+                index,
+                top: position + (wide ? 0 : topInset),
+                layout: panelLayout,
+              })
+            }}
+            backgroundStyle={{ backgroundColor: c.surface, borderRadius: 28 }}
+            style={{
+              shadowColor: "#14253D",
+              shadowOpacity: c.isDark ? 0.3 : 0.13,
+              shadowRadius: 22,
+              shadowOffset: { width: 0, height: -3 },
+              elevation: 12,
+            }}
+          >
             <BottomSheetScrollView
               contentContainerStyle={{
                 paddingHorizontal: 24,
@@ -856,11 +859,9 @@ export default function MapScreen() {
                 )}
               </View>
             </BottomSheetScrollView>
-          ) : (
-            <View />
-          )}
-        </BottomSheet>
-      </View>
+          </BottomSheet>
+        </View>
+      )}
     </View>
   )
 }
