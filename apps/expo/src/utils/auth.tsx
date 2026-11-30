@@ -37,6 +37,7 @@ import {
   fetchClerkConvexToken,
   signOutClerk,
 } from "./clerk-client"
+import { useLogoutTransition } from "./use-logout-transition"
 
 /**
  * One-time code sent by e-mail. `send` signs an existing account in, or
@@ -68,7 +69,24 @@ interface NativeAuthState {
   }) => Promise<string | null>
 }
 
-const AuthContext = createContext<NativeAuthState | null>(null)
+const AuthContext = createContext<
+  (NativeAuthState & { canAuthenticateConvex: boolean }) | null
+>(null)
+
+function SessionProvider({
+  value,
+  children,
+}: PropsWithChildren<{ value: NativeAuthState }>) {
+  const { signOut, canAuthenticateConvex } = useLogoutTransition(
+    value.isAuthenticated,
+    value.signOut,
+  )
+  const session = useMemo(
+    () => ({ ...value, signOut, canAuthenticateConvex }),
+    [value, signOut, canAuthenticateConvex],
+  )
+  return <AuthContext.Provider value={session}>{children}</AuthContext.Provider>
+}
 
 function LegacyNativeAuth({ children }: PropsWithChildren) {
   const [user, setUser] = useState<NativeUser | null>(null)
@@ -162,7 +180,7 @@ function LegacyNativeAuth({ children }: PropsWithChildren) {
     }),
     [isLoading, user, error, signIn, signOut, fetchAccessToken],
   )
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+  return <SessionProvider value={value}>{children}</SessionProvider>
 }
 
 type PendingEmailCode =
@@ -312,7 +330,7 @@ function ClerkNativeAuth({ children }: PropsWithChildren) {
     }),
     [emailCode, emailSignUp, isLoaded, isSignedIn, methods, signIn, user],
   )
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+  return <SessionProvider value={value}>{children}</SessionProvider>
 }
 
 export function NativeAuthProvider({ children }: PropsWithChildren) {
@@ -332,6 +350,11 @@ export function useNativeAuth() {
   const context = useContext(AuthContext)
   if (!context) throw new Error("NativeAuthProvider is required")
   return context
+}
+
+export function useNativeConvexAuth() {
+  const { isLoading, canAuthenticateConvex, fetchAccessToken } = useNativeAuth()
+  return { isLoading, isAuthenticated: canAuthenticateConvex, fetchAccessToken }
 }
 
 export const useUser = () => useNativeAuth().user
