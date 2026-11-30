@@ -2,7 +2,26 @@
 
 Socle commencé le 13 octobre 2026 dans `refonte-2027`, intégré et poussé sur `develop` au commit `012df08` le 14 octobre. Cartographie et inventaire des écrans revérifiés le 20 octobre. Ces notes décrivent l’implémentation et ses limites de vérification, pas une validation de publication. Voir aussi [la vue d’ensemble du produit](../../../docs/app-overview-2026-10-20.md).
 
-## Socle et compatibilité
+## Cible mobile vérifiée le 29 novembre 2026
+
+| Élément | Cible DEV |
+| --- | --- |
+| Application | Omasla 2.0.0, build local 1 sur les deux plateformes, identifiant `com.marvinl.omasla` |
+| JavaScript | Expo 58.1.0, React Native 0.88.1, React 19.3.0, Node 22.13 minimum, pnpm 9.14.2 |
+| Modules natifs | MapLibre 11.5.0, Gesture Handler 3.3.0, Reanimated 4.7.1 et Worklets 0.13.0 |
+| iOS | iOS 16.4 minimum, Xcode 26.4 minimum. Le binaire simulateur inspecté utilise Xcode 26.6 et le SDK 26.5. |
+| Android | Android 7 minimum. Le manifeste de l’APK arm64 indique minSdk 24, compileSdk 37 et targetSdk 36. |
+| Services | API `omasla-dev.marvinl.com`, Convex `dev:lovable-rhinoceros-529`. Les profils EAS utilisent une numérotation de build distante. |
+
+La version 58 a été intégrée dans la [PR #65](https://github.com/macojaune/omasla/pull/65). Le point de retour avant cette migration est `740570a`. Pour reproduire le socle, installer le lockfile avec pnpm, appliquer la configuration de test via `node scripts/setup-local.mjs` dans un checkout jetable, puis exécuter les étapes de la CI. Les types, le lint, les tests et l’export des trois bundles passent sur [le commit 0c53705](https://github.com/macojaune/omasla/actions/runs/46346441038). Les binaires DEV inspectés portent le code mobile de `7c300a5`, identique dans `apps/expo` à celui de `0c53705`.
+
+Le SDK 58 prend en charge ces versions de React Native, Xcode et Android. Pour les mises à jour soumises en novembre 2026, Apple demande Xcode 26 ou ultérieur et le SDK iOS 26 ou ultérieur. Google Play demande une cible Android 36 minimum. [Matrice Expo 58](https://docs.expo.dev/versions/v58.0.0/) · [Exigences Apple](https://developer.apple.com/news/upcoming-requirements/) · [Exigences Google Play](https://developer.android.com/google/play/requirements/target-sdk).
+
+### Accès pour le build terrain
+
+Le projet configuré est `@marvinldotcom/omasla-app`. Sur le Mac de recette, `eas whoami` indique une session déconnectée. Le trousseau macOS indique zéro identité de signature valide. Le keystore Android local s’ouvre avec l’alias configuré et contient une clé privée. Son association à la clé d’import Play reste à vérifier. Marvin détient les accès EAS, Apple Developer et Play Console nécessaires pour vérifier les rôles, la signature de distribution et les numéros de build distants. MAR-418 nécessite également un iPhone et un Android physiques pour installer un build interne et tester le suivi écran verrouillé.
+
+## Historique de la migration vers le SDK 57
 
 Le socle Expo 51 / React Native 0.74 ne pouvait pas être présenté comme une cible de publication 2027 vérifiée. L’application passe sur Expo 57 (`~57.0.28`), React Native 0.86.3 et React 19.2.3, avec les modules Expo issus de `bundledNativeModules.json`. Metro utilise le support monorepo officiel ; les anciens composants NativeWind et l’identifiant anonyme servant d’identité de suivi sont retirés. La page d’accueil du site n’est pas reprise ni modifiée par ce lot.
 
