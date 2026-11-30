@@ -12,7 +12,7 @@ import { ConvexProviderWithAuth, ConvexReactClient } from "convex/react"
 import TrackingLifecycle from "~/components/tracking-lifecycle"
 import { CatalogProvider } from "~/lib/catalog"
 import { Button, Label, styles, usePalette } from "~/theme/ui"
-import { NativeAuthProvider, useNativeAuth } from "~/utils/auth"
+import { NativeAuthProvider, useNativeConvexAuth } from "~/utils/auth"
 
 const url = process.env.EXPO_PUBLIC_CONVEX_URL
 const convex = url
@@ -91,7 +91,10 @@ export default function RootLayout() {
         <AppBoundary>
           {convex ? (
             <NativeAuthProvider>
-              <ConvexProviderWithAuth client={convex} useAuth={useNativeAuth}>
+              <ConvexProviderWithAuth
+                client={convex}
+                useAuth={useNativeConvexAuth}
+              >
                 <CatalogProvider>
                   <Routes />
                 </CatalogProvider>
