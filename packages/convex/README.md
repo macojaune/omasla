@@ -101,3 +101,17 @@ node scripts/dev-replay.mjs purge --deployment <dev>
 ```
 
 Seuls le titre du groupe, les coordonnées, l'heure et l'indicateur `fromApp` sont lus. Les groupes sont associés par titre exact. Un point `fromApp` devient une diffusion en direct, les autres deviennent des ajouts du public.
+
+## Répéter l’import du catalogue historique (MAR-405)
+
+Démarrer une instance Convex locale dédiée à la répétition. Depuis son dossier, avec le CLI Convex du dépôt dans le PATH (`pnpm exec`), préparer un répertoire privé hors Git pour le mapping et les sauvegardes. La source est la réponse JSON archivée de la liste publique des groupes historiques. Utiliser le mapping déjà conservé pour cette destination, ou un nouveau chemin lors du premier import.
+
+```sh
+pnpm exec python3 /chemin/vers/scripts/rehearse-catalog.py groupes-source.json mapping.json
+pnpm exec python3 /chemin/vers/scripts/rehearse-catalog.py groupes-source.json mapping.json --apply
+pnpm exec python3 /chemin/vers/scripts/rehearse-catalog.py groupes-source.json mapping.json --apply
+```
+
+Le premier appel affiche le nombre de groupes à insérer. Le second sauvegarde la base locale avant toute insertion, conserve les documents existants et écrit la correspondance des identifiants. Au troisième appel, le nombre à insérer doit être zéro. Un groupe importé conserve le titre exact et la date de création source. Convex lui attribue son identifiant cible. Les conflits de titre, de date ou de mapping interrompent la préparation. Les autres tables restent hors de cet import.
+
+Réserver cette instance à la répétition pendant les trois appels. Si le CLI est interrompu pendant l’import, vérifier dans son tableau de bord local que l’opération est terminée avant de retirer le fichier `.convex/local/default/catalog-rehearsal.lock` et de relancer. Pour vérifier le retour arrière sur cette instance, restaurer l’archive `before.zip` indiquée avec `pnpm exec convex import --replace-all before.zip`, puis comparer le catalogue et les identifiants avec l’état initial. Conserver ensemble l’archive et le mapping de la même étape.
