@@ -123,6 +123,7 @@ export default function Observe() {
       if (mounted.current) setBusy(false)
     }
   }
+  const confirming = !success && auth.isAuthenticated && !!group
   return (
     <SafeAreaView
       edges={
@@ -134,7 +135,11 @@ export default function Observe() {
     >
       <ScreenHeader title="Ajouter une position" />
       <ScrollView
-        contentContainerStyle={[styles.content, s.content]}
+        contentContainerStyle={[
+          styles.content,
+          s.content,
+          confirming && s.confirmation,
+        ]}
         keyboardShouldPersistTaps="handled"
       >
         <View style={[s.group, { borderBottomColor: c.line }]}>
@@ -180,42 +185,18 @@ export default function Observe() {
           <Notice>Ce groupe n’est pas disponible. Reviens à la liste.</Notice>
         ) : (
           <>
-            <View style={s.intro}>
-              <Label accessibilityRole="header" style={s.title}>
-                Le groupe est ici, maintenant ?
-              </Label>
-              <Label muted>
-                Publie uniquement si tu vois ce groupe là où tu es.
+            <Label accessibilityRole="header" style={s.title}>
+              Tu le vois ici, maintenant ?
+            </Label>
+            <View style={s.detailRow}>
+              <Icon name="crosshair" color={c.primary} size={23} />
+              <Label style={{ flex: 1 }}>
+                Ta position et l’heure sont relevées quand tu publies.
               </Label>
             </View>
-            <View style={[s.details, { borderColor: c.line }]}>
-              <View style={s.detailRow}>
-                <Icon name="crosshair" color={c.primary} size={23} />
-                <View style={s.detailCopy}>
-                  <Label style={s.detailTitle}>Ta position actuelle</Label>
-                  <Label muted style={s.caption}>
-                    Relevée au moment de publier
-                  </Label>
-                </View>
-              </View>
-              <View
-                style={[
-                  s.detailRow,
-                  {
-                    borderTopWidth: StyleSheet.hairlineWidth,
-                    borderTopColor: c.line,
-                  },
-                ]}
-              >
-                <Icon name="clock" color={c.primary} size={23} />
-                <View style={s.detailCopy}>
-                  <Label style={s.detailTitle}>L’heure du relevé</Label>
-                  <Label muted style={s.caption}>
-                    Ajoutée automatiquement
-                  </Label>
-                </View>
-              </View>
-            </View>
+            <Label muted style={s.caption}>
+              Le point et l’heure seront publics. Ton nom reste privé.
+            </Label>
             {!group.canObserve && (
               <Notice tone="warning">
                 Un membre du groupe le suit en direct. L’ajout de position est
@@ -228,10 +209,6 @@ export default function Observe() {
                 reconnexion.
               </Notice>
             )}
-            <Label muted style={s.caption}>
-              Ta position et l’heure seront publiques. Ton nom n’est pas
-              affiché. La localisation sera demandée à la publication.
-            </Label>
             {busy && (
               <View style={s.progress} accessibilityLiveRegion="polite">
                 <LoadingIndicator />
@@ -260,20 +237,22 @@ export default function Observe() {
                 une nouvelle position sera relevée.
               </Label>
             )}
-            <Button
-              title={
-                attempted && error
-                  ? "Réessayer"
-                  : "Publier ma position actuelle"
-              }
-              icon="crosshair"
-              busy={busy}
-              disabled={!catalog.canWrite || (!group.canObserve && !attempted)}
-              onPress={() => void submit()}
-            />
           </>
         )}
       </ScrollView>
+      {confirming && (
+        <View style={[styles.content, s.actions, { borderTopColor: c.line }]}>
+          <Button
+            title={
+              attempted && error ? "Réessayer" : "Publier ma position actuelle"
+            }
+            icon="crosshair"
+            busy={busy}
+            disabled={!catalog.canWrite || (!group.canObserve && !attempted)}
+            onPress={() => void submit()}
+          />
+        </View>
+      )}
     </SafeAreaView>
   )
 }
@@ -295,18 +274,12 @@ const s = StyleSheet.create({
     letterSpacing: -0.5,
   },
   caption: { fontSize: 14, lineHeight: 20 },
-  details: {
+  confirmation: { gap: 16, paddingBottom: 12 },
+  detailRow: { flexDirection: "row", alignItems: "center", gap: 12 },
+  actions: {
+    maxWidth: 600,
+    paddingVertical: 12,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderBottomWidth: StyleSheet.hairlineWidth,
   },
-  detailRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 14,
-    paddingVertical: 14,
-    minHeight: 68,
-  },
-  detailCopy: { flex: 1, gap: 3 },
-  detailTitle: { fontSize: 16, lineHeight: 22, fontWeight: "600" },
   progress: { flexDirection: "row", alignItems: "center", gap: 12 },
 })
