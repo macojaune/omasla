@@ -68,7 +68,8 @@ export default defineSchema({
     .index("by_group", ["group"])
     .index("by_source", ["source"])
     .index("by_session_sample", ["sessionId", "generation", "sampleId"])
-    .index("by_account_request", ["accountId", "requestId"]),
+    .index("by_account_request", ["accountId", "requestId"])
+    .index("by_account_from_app", ["accountId", "fromApp"]),
   users: defineTable({
     pushToken: v.optional(v.string()),
     group: v.optional(v.id("groups")),

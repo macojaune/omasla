@@ -2,7 +2,7 @@ import { useEffect, useState } from "react"
 import { Linking, ScrollView, StyleSheet, View } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { useRouter } from "expo-router"
-import { useConvexAuth } from "convex/react"
+import { useConvexAuth, usePaginatedQuery } from "convex/react"
 
 import { api } from "@omasla/convex"
 
@@ -34,6 +34,51 @@ const guestBenefits = [
   "Ajoute la position d’un groupe que tu vois passer.",
   "Membre d’un groupe ? Diffuse sa position pendant la sortie.",
 ] as const
+
+function MyObservations() {
+  const { results, status, loadMore } = usePaginatedQuery(
+    api.observations.mine,
+    {},
+    { initialNumItems: 10 },
+  )
+  return (
+    <View style={styles.section}>
+      <Label accessibilityRole="header" style={s.sectionTitle}>
+        Mes ajouts
+      </Label>
+      {status === "LoadingFirstPage" ? (
+        <LoadingIndicator />
+      ) : results.length === 0 ? (
+        <Label muted>Tu n’as encore ajouté aucune position.</Label>
+      ) : (
+        results.map((observation) => (
+          <View key={observation.id} style={s.historyItem}>
+            <Label style={s.rowTitle}>
+              {observation.groupTitle ?? "Groupe indisponible"}
+            </Label>
+            <Label muted style={s.caption}>
+              {observation.observedAt === null
+                ? "Heure du relevé inconnue"
+                : new Date(observation.observedAt).toLocaleString("fr-FR", {
+                    dateStyle: "medium",
+                    timeStyle: "short",
+                  })}
+              {observation.withdrawn && " · Position retirée"}
+            </Label>
+          </View>
+        ))
+      )}
+      {status === "CanLoadMore" && (
+        <Button
+          title="Voir les ajouts précédents"
+          variant="secondary"
+          onPress={() => loadMore(10)}
+        />
+      )}
+      {status === "LoadingMore" && <LoadingIndicator />}
+    </View>
+  )
+}
 
 export default function Moi() {
   const c = usePalette()
@@ -174,6 +219,9 @@ export default function Moi() {
               </View>
               {tracking.mine && !isMember && (
                 <>
+                  {convexAuth.isAuthenticated && (
+                    <MyObservations key={auth.user?.id} />
+                  )}
                   <Button
                     title="Ajouter une position"
                     icon="plus"
@@ -237,9 +285,5 @@ const s = StyleSheet.create({
   },
   groupHeading: { flexDirection: "row", alignItems: "center", gap: 12 },
   profile: { flexDirection: "row", alignItems: "center", gap: 14 },
-  historyRow: {
-    gap: 4,
-    paddingVertical: 14,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-  },
+  historyItem: { gap: 4 },
 })
