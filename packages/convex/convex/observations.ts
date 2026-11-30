@@ -1,3 +1,4 @@
+import { paginationOptsValidator } from "convex/server"
 import { v } from "convex/values"
 
 import { mutation, query } from "./_generated/server"
@@ -10,6 +11,30 @@ import {
   nonempty,
   requireModerator,
 } from "./lib/security"
+
+export const mine = query({
+  args: { paginationOpts: paginationOptsValidator },
+  handler: async (ctx, { paginationOpts }) => {
+    const { account } = await findAccount(ctx)
+    if (!account) return { page: [], isDone: true, continueCursor: "" }
+    const result = await ctx.db
+      .query("positions")
+      .withIndex("by_account_from_app", (q) =>
+        q.eq("accountId", account._id).eq("fromApp", false),
+      )
+      .order("desc")
+      .paginate(paginationOpts)
+    const page = await Promise.all(
+      result.page.map(async (position) => ({
+        id: position._id,
+        groupTitle: (await ctx.db.get(position.group))?.title ?? null,
+        observedAt: position.observedAt ?? null,
+        withdrawn: position.withdrawnAt !== undefined,
+      })),
+    )
+    return { ...result, page }
+  },
+})
 
 // Read-only receipt lookup after a lost response; it never refreshes or republishes a point.
 export const byRequest = query({

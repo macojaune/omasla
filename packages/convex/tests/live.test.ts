@@ -138,6 +138,46 @@ describe("public reads and server permissions", () => {
       /tokenIdentifier|sid|pushToken|emitterAccountId|accountId/,
     )
   })
+  it("pages through only the signed-in spectator’s observations", async () => {
+    const { t, alice, publicUser, mod, observe, start, groupId } = await setup()
+    const first = await observe("first")
+    vi.setSystemTime(now + 1000)
+    const second = await observe("second")
+    await mod.mutation(api.observations.retract, { positionId: second })
+    await alice.mutation(api.observations.create, {
+      groupId,
+      requestId: "another-account",
+      observedAt: Date.now(),
+      latitude: 16.24,
+      longitude: -61.53,
+    })
+    const session = await start()
+    await alice.mutation(api.telemetry.ingest, point(session))
+    const args = { paginationOpts: { numItems: 1, cursor: null } }
+    await expect(t.query(api.observations.mine, args)).rejects.toThrow(
+      "AUTH_REQUIRED",
+    )
+    const recent = await publicUser.query(api.observations.mine, args)
+    expect(recent.page).toEqual([
+      {
+        id: second,
+        groupTitle: "Groupe témoin",
+        observedAt: now + 1000,
+        withdrawn: true,
+      },
+    ])
+    const older = await publicUser.query(api.observations.mine, {
+      paginationOpts: { numItems: 10, cursor: recent.continueCursor },
+    })
+    expect(older.isDone).toBe(true)
+    expect(older.page.map((item) => item.id)).toEqual([first])
+    const own = await alice.query(api.observations.mine, {
+      paginationOpts: { numItems: 10, cursor: null },
+    })
+    expect(own.page).toHaveLength(1)
+    expect(own.page[0]?.id).not.toBe(first)
+    expect(own.page[0]?.id).not.toBe(second)
+  })
   it("refuses anonymous writes, other-group referents, and public moderation", async () => {
     const { t, alice, publicUser, groupId, otherGroup, observe } = await setup()
     await expect(
