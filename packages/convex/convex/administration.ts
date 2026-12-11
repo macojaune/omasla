@@ -1,6 +1,7 @@
 import { v } from "convex/values"
 
 import { internalMutation, mutation, query } from "./_generated/server"
+import { ERASED_TOKEN } from "./erasure"
 import { endSession, sessionView } from "./lib/live"
 import {
   coordinates,
@@ -64,7 +65,8 @@ export const setRole = mutation({
     if (account._id === args.accountId && args.role !== "admin")
       return fail("SELF_DEMOTION_FORBIDDEN")
     const target = await ctx.db.get(args.accountId)
-    if (!target) return fail("ACCOUNT_NOT_FOUND")
+    if (!target || target.tokenIdentifier === ERASED_TOKEN)
+      return fail("ACCOUNT_NOT_FOUND")
     if (target.role === args.role) return { updated: true }
     await ctx.db.patch(args.accountId, { role: args.role })
     await ctx.db.insert("administrativeEvents", {
@@ -82,8 +84,10 @@ export const grantReferent = mutation({
   args: { accountId: v.id("accounts"), groupId: v.id("groups") },
   handler: async (ctx, args) => {
     const { account } = await requireModerator(ctx)
+    const target = await ctx.db.get(args.accountId)
     if (
-      !(await ctx.db.get(args.accountId)) ||
+      !target ||
+      target.tokenIdentifier === ERASED_TOKEN ||
       !(await ctx.db.get(args.groupId))
     )
       return fail("NOT_FOUND")
@@ -204,13 +208,13 @@ export const readAdminDirectory = query({
   args: {},
   handler: async (ctx) => {
     await requireModerator(ctx)
-    const accounts = (await ctx.db.query("accounts").collect()).map(
-      (account) => ({
+    const accounts = (await ctx.db.query("accounts").collect())
+      .filter((a) => a.tokenIdentifier !== ERASED_TOKEN)
+      .map((account) => ({
         id: account._id,
         displayName: account.displayName ?? "Compte sans nom",
         role: account.role,
-      }),
-    )
+      }))
     const groups = (await ctx.db.query("groups").collect()).map((group) => ({
       id: group._id,
       title: group.title,

@@ -231,7 +231,16 @@ export default function HomePage() {
             <div>
               <h3 className="mb-4 text-lg font-semibold">Contact</h3>
               <ul className="space-y-2">
-                <li>info@omasla.fr</li>
+                <li>
+                  <Link className="underline underline-offset-4" to="/$slug" params={{ slug: "contact" }}>
+                    Contacter l’équipe
+                  </Link>
+                </li>
+                <li>
+                  <Link className="underline underline-offset-4" to="/$slug" params={{ slug: "suppression-de-compte" }}>
+                    Supprimer mon compte
+                  </Link>
+                </li>
               </ul>
             </div>
             <div>

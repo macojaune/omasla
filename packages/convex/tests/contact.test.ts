@@ -1,0 +1,141 @@
+import { convexTest } from "convex-test"
+import { afterEach, describe, expect, it, vi } from "vitest"
+
+import { api, internal } from "../convex/_generated/api"
+import schema from "../convex/schema"
+
+const modules = import.meta.glob("../convex/**/!(*.test|auth.config)*.ts")
+const claims = (name: string, hex: string) => ({
+  subject: name,
+  issuer: "https://om.test",
+  tokenIdentifier: `https://om.test|${name}`,
+  sid: hex.repeat(64),
+  sessionExpiresAt: Date.now() + 60_000,
+})
+const sample = { email: "contact@example.invalid", message: "Demande fictive" }
+
+async function setup() {
+  const t = convexTest(schema, modules)
+  const admin = t.withIdentity(claims("Admin", "a"))
+  const user = t.withIdentity(claims("User", "b"))
+  const mod = t.withIdentity(claims("Mod", "c"))
+  const id = await admin.mutation(api.accounts.ensure, {})
+  const mid = await mod.mutation(api.accounts.ensure, {})
+  await t.run(async (ctx) => {
+    await ctx.db.patch(id, { role: "admin" })
+    await ctx.db.patch(mid, { role: "moderator" })
+  })
+  return { t, admin, user, mod }
+}
+afterEach(() => {
+  vi.unstubAllEnvs()
+  vi.unstubAllGlobals()
+})
+
+describe("Demandes privées", () => {
+  it("enregistre une seule fois les messages, puis permet à un administrateur de les effacer", async () => {
+    const { t, admin, user, mod } = await setup()
+    await t.mutation(api.contact.send, {
+      ...sample,
+      email: " CONTACT@example.invalid ",
+    })
+    await t.mutation(api.contact.send, sample)
+    const requests = await admin.query(api.contact.inbox, {})
+    expect(requests).toHaveLength(1)
+    expect(requests[0]?.content).toEqual({ kind: "contact", ...sample })
+    const request = requests[0]
+    if (!request) throw new Error("Missing message")
+    await user.mutation(api.accounts.ensure, {})
+    for (const actor of [t, mod, user]) {
+      await expect(actor.query(api.contact.inbox, {})).rejects.toThrow(
+        /AUTH_REQUIRED|FORBIDDEN/,
+      )
+      await expect(
+        actor.mutation(api.contact.close, { id: request.id }),
+      ).rejects.toThrow(/AUTH_REQUIRED|FORBIDDEN/)
+    }
+    await admin.mutation(api.contact.close, { id: request.id })
+    expect(await admin.query(api.contact.inbox, {})).toEqual([])
+  })
+  it("refuse les messages invalides et limite les envois même sans compte", async () => {
+    const { t } = await setup()
+    for (const input of [
+      { ...sample, email: "oops" },
+      { ...sample, message: "  " },
+      { ...sample, message: "x".repeat(3001) },
+    ])
+      await expect(t.mutation(api.contact.send, input)).rejects.toThrow(
+        "INVALID_INPUT",
+      )
+    await t.mutation(api.contact.send, sample)
+    await expect(
+      t.mutation(api.contact.send, { ...sample, message: "autre" }),
+    ).rejects.toThrow("CONTACT_THROTTLED")
+  })
+  it("le quota anonyme ne bloque pas la suppression authentifiée", async () => {
+    const { t, user } = await setup()
+    await t.run(async (ctx) => {
+      for (let i = 0; i < 60; i++)
+        await ctx.db.insert("contactRequests", {
+          content: {
+            kind: "contact",
+            email: "fictif" + i + "@example.invalid",
+            message: "test",
+          },
+        })
+    })
+    await expect(t.mutation(api.contact.send, sample)).rejects.toThrow(
+      "CONTACT_THROTTLED",
+    )
+    await expect(
+      user.mutation(api.contact.requestDeletion, { confirmed: true }),
+    ).resolves.toEqual({ received: true })
+  })
+  it("isole la demande du titulaire et empêche la clôture avant effacement", async () => {
+    const { t, user, admin, mod } = await setup()
+    await expect(
+      t.mutation(api.contact.requestDeletion, { confirmed: true }),
+    ).rejects.toThrow("AUTH_REQUIRED")
+    expect(await user.query(api.contact.deletionPending, {})).toBe(false)
+    await user.mutation(api.contact.requestDeletion, { confirmed: true })
+    await user.mutation(api.contact.requestDeletion, { confirmed: true })
+    expect(await user.query(api.contact.deletionPending, {})).toBe(true)
+    expect(await mod.query(api.contact.deletionPending, {})).toBe(false)
+    const requests = await admin.query(api.contact.inbox, {})
+    expect(requests).toHaveLength(1)
+    const entry = requests[0]
+    if (!entry || entry.content.kind !== "deletion")
+      throw new Error("Missing request")
+    expect(entry.identity).toBe("User")
+    expect(entry.content.accountId).toBe(
+      (await user.query(api.accounts.me, {}))?.id,
+    )
+    await expect(
+      admin.mutation(api.contact.close, { id: entry.id }),
+    ).rejects.toThrow("ACCOUNT_STILL_PRESENT")
+    await user.mutation(api.authSessions.revokeCurrentSession, {})
+    await expect(
+      user.mutation(api.contact.requestDeletion, { confirmed: true }),
+    ).rejects.toThrow("AUTH_REVOKED")
+  })
+  it("le courriel est un avis sans contenu privé, même quand le fournisseur est en erreur", async () => {
+    const { t, admin } = await setup()
+    await t.mutation(api.contact.send, sample)
+    vi.stubEnv("CONTACT_FROM", "from@example.invalid")
+    vi.stubEnv("CONTACT_TO", "to@example.invalid")
+    vi.stubEnv("CONTACT_BREVO_API_KEY", "fake-test")
+    vi.stubEnv("AUTH_ISSUER_URL", "https://om.test")
+    const send = vi.fn((_url: string, _options: RequestInit) =>
+      Promise.resolve(new Response("", { status: 503 })),
+    )
+    vi.stubGlobal("fetch", send)
+    await expect(t.action(internal.contact.notify, {})).rejects.toThrow(
+      "CONTACT_ALERT_UNAVAILABLE",
+    )
+    const body = send.mock.calls[0]?.[1].body
+    expect(body).toContain("https://om.test/admin#demandes")
+    expect(body).not.toContain(sample.email)
+    expect(body).not.toContain(sample.message)
+    expect(await admin.query(api.contact.inbox, {})).toHaveLength(1)
+  })
+})

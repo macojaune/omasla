@@ -4,11 +4,15 @@ import matter from "gray-matter"
 import { marked } from "marked"
 import { z } from "zod"
 
-import { NavigationBar } from "~/app/_components/map/navigation-bar"
+import { ContactForm, DeletionForm } from "~/app/contact-forms"
+import contact from "~/content/contact.md?raw"
 import legal from "~/content/mentions-legales.md?raw"
 import privacy from "~/content/politique-de-confidentialite.md?raw"
+import deletion from "~/content/suppression-de-compte.md?raw"
 
 const legalPages = {
+  contact,
+  "suppression-de-compte": deletion,
   "mentions-legales": legal,
   "politique-de-confidentialite": privacy,
 }
@@ -40,7 +44,7 @@ export const Route = createFileRoute("/$slug")({
   },
   head: ({ loaderData }) => ({
     meta: [
-      ...(loaderData?.title ? [{ title: loaderData.title }] : []),
+      ...(loaderData?.title ? [{ title: loaderData.title + " · Omasla" }] : []),
       ...(loaderData?.description
         ? [{ name: "description", content: loaderData.description }]
         : []),
@@ -51,15 +55,44 @@ export const Route = createFileRoute("/$slug")({
 
 function LegalPage() {
   const { title, date, html } = Route.useLoaderData()
+  const { slug } = Route.useParams()
   return (
-    <div className="container px-4 py-8">
-      <NavigationBar />
-      {title && <h1 className="mb-4 text-4xl font-bold">{title}</h1>}
-      {date && <p className="mb-8 text-gray-600">{date}</p>}
+    <main className="mx-auto max-w-3xl px-6 pt-8 pb-20 sm:px-10">
+      <nav className="mb-10 flex items-center justify-between border-b pb-5">
+        <a href="/" className="text-xl font-bold tracking-tight">
+          Omasla
+        </a>
+        <a
+          href="/map"
+          className="text-sm font-semibold underline underline-offset-4"
+        >
+          Voir la carte
+        </a>
+      </nav>
+      <h1 className="mb-4 text-3xl font-bold tracking-tight sm:text-4xl">
+        {title}
+      </h1>
+      {date && (
+        <p className="text-muted-foreground mb-8 text-sm">
+          Mise à jour du {date}
+        </p>
+      )}
       <article
-        className="prose prose-xl"
+        className="space-y-4 leading-7 [&_a]:font-medium [&_a]:underline [&_a]:underline-offset-4 [&_h2]:mt-9 [&_h2]:text-xl [&_h2]:font-semibold [&_li]:mb-3 [&_ul]:list-disc [&_ul]:pl-5"
         dangerouslySetInnerHTML={{ __html: html }}
       />
-    </div>
+      {slug === "contact" && <ContactForm />}
+      {slug === "suppression-de-compte" && <DeletionForm />}
+      {slug !== "politique-de-confidentialite" && (
+        <footer className="mt-10 border-t pt-5 text-sm">
+          <a
+            className="underline underline-offset-4"
+            href="/politique-de-confidentialite"
+          >
+            Politique de confidentialité
+          </a>
+        </footer>
+      )}
+    </main>
   )
 }
