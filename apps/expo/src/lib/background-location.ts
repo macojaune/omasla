@@ -129,26 +129,6 @@ export async function locationIsRunning() {
     (await Location.hasStartedLocationUpdatesAsync(LOCATION_TASK))
   )
 }
-export async function prepareLocationPermissions() {
-  if (Platform.OS === "web")
-    throw new Error(
-      "Le partage en arrière-plan est disponible dans l’app iOS ou Android.",
-    )
-  if (!(await Location.hasServicesEnabledAsync()))
-    throw new Error(
-      "Active la localisation de ton téléphone dans les réglages.",
-    )
-  const foreground = await Location.requestForegroundPermissionsAsync()
-  if (!foreground.granted)
-    throw new Error(
-      "Autorise ta position dans les réglages pour partager le suivi du groupe.",
-    )
-  const background = await Location.requestBackgroundPermissionsAsync()
-  if (!background.granted)
-    throw new Error(
-      "Pour partager écran verrouillé, autorise la localisation Toujours dans les réglages. Le choix Une seule fois ne suffit pas.",
-    )
-}
 export async function runNativeLocation() {
   await Location.startLocationUpdatesAsync(LOCATION_TASK, {
     accuracy: Location.Accuracy.High,

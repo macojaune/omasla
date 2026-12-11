@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { AppState } from "react-native"
 import { useConvexAuth, useQuery } from "convex/react"
 
@@ -14,7 +14,6 @@ import {
   deviceId,
   locationIsRunning,
   markStopping,
-  prepareLocationPermissions,
   readTracking,
   runNativeLocation,
   startRequestId,
@@ -25,6 +24,11 @@ import {
   writeTracking,
 } from "./background-location"
 import { prepareTrackingNotifications } from "./tracking-notifications"
+import {
+  prepareLocationPermissions,
+  TrackingPermissionError,
+  trackingPermissionProblem,
+} from "./tracking-permissions"
 import { authenticatedClient, friendlyError } from "./write-api"
 
 export function useLocationHandler() {
@@ -33,28 +37,55 @@ export function useLocationHandler() {
   const [local, setLocal] = useState<TrackingRecord | null>(null)
   const [running, setRunning] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<string | TrackingPermissionError | null>(
+    null,
+  )
+  const needsSettings = error instanceof TrackingPermissionError
+  const latestRefresh = useRef<symbol | null>(null)
   const [notificationsAllowed, setNotificationsAllowed] = useState<
     boolean | null
   >(null)
   const [installation, setInstallation] = useState<string | null>(null)
-  async function refreshLocal() {
-    setLocal(await readTracking())
-    setRunning(await locationIsRunning())
+  async function refreshLocal(recheck = false) {
+    const token = Symbol()
+    latestRefresh.current = token
+    const record = await readTracking()
+    const started = await locationIsRunning()
+    const check = recheck || (!!record && !record.pendingStop)
+    const problem = check ? await trackingPermissionProblem() : null
+    if (latestRefresh.current !== token) return
+    setLocal(record)
+    setRunning(started && !problem)
+    if (check)
+      setError((current) =>
+        current === null || current instanceof TrackingPermissionError
+          ? problem
+          : current,
+      )
+    // Keep the session available for an explicit resume or stop. A registered
+    // native task alone doesn't mean the OS still allows background sharing.
+    if (problem && started && record && !record.pendingStop)
+      await stopCurrentTracking(record, false)
   }
   useEffect(() => {
     void deviceId().then(setInstallation)
     void refreshLocal().catch(() =>
       setError("L’état de localisation est indisponible."),
     )
+    return () => {
+      latestRefresh.current = null
+    }
+  }, [])
+  useEffect(() => {
     const change = AppState.addEventListener("change", (state) => {
       if (state === "active")
-        void refreshLocal().catch(() =>
-          setError("L’état de localisation est indisponible."),
-        )
+        void refreshLocal(needsSettings).catch(() => {
+          setRunning(false)
+          setError("L’état de localisation est indisponible.")
+        })
     })
     return () => change.remove()
-  }, [])
+  }, [needsSettings])
   useEffect(() => {
     if (!mine || !local) return
     const server = mine.sessions.find(
@@ -112,6 +143,7 @@ export function useLocationHandler() {
   }, [mine, local])
   async function work(action: () => Promise<void>) {
     if (busy) return
+    latestRefresh.current = null
     setBusy(true)
     setError(null)
     try {
@@ -119,11 +151,11 @@ export function useLocationHandler() {
     } catch (failure) {
       const message = failure instanceof Error ? failure.message : ""
       setError(
-        /réglages|Toujours|arrière-plan|localisation|Une seule|téléphone/.test(
-          message,
-        )
-          ? message
-          : friendlyError(failure),
+        failure instanceof TrackingPermissionError
+          ? failure
+          : /réglages|téléphone/.test(message)
+            ? message
+            : friendlyError(failure),
       )
     } finally {
       try {
@@ -194,7 +226,8 @@ export function useLocationHandler() {
         throw new Error(
           "Arrête le suivi en cours sur ce téléphone avant d’en commencer un autre.",
         )
-      await prepareLocationPermissions()
+      if (!(await prepareLocationPermissions())) return
+      assertActivationCurrent(epoch)
       const installationId = await deviceId()
       const requestId = await startRequestId(groupId, installationId)
       const client = await authenticatedClient()
@@ -255,7 +288,8 @@ export function useLocationHandler() {
       const record = await readTracking()
       if (record?.pendingStop)
         throw new Error("Confirme d’abord l’arrêt en attente.")
-      await prepareLocationPermissions()
+      if (!(await prepareLocationPermissions())) return
+      assertActivationCurrent(epoch)
       const client = await authenticatedClient()
       const state = await client.query(api.sessions.mine, {})
       const current = state.sessions.find((item) => item.id === session.id)
@@ -276,7 +310,8 @@ export function useLocationHandler() {
       const current = await readTracking()
       if (current)
         throw new Error("Arrête ton suivi en cours avant d’accepter le relais.")
-      await prepareLocationPermissions()
+      if (!(await prepareLocationPermissions())) return
+      assertActivationCurrent(epoch)
       const client = await authenticatedClient()
       const next = await client.mutation(api.sessions.acceptHandoff, {
         sessionId: session.id,
@@ -290,7 +325,8 @@ export function useLocationHandler() {
     local,
     running,
     busy,
-    error,
+    error: error instanceof TrackingPermissionError ? error.message : error,
+    needsSettings,
     installation,
     notificationsAllowed,
     start,

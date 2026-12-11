@@ -13,11 +13,10 @@ import { useQuery } from "convex/react"
 import type { Id, PublicGroup, SessionView } from "@omasla/convex"
 import { api } from "@omasla/convex"
 
-import { AnimatedBadge } from "~/beui/components/animated-badge"
-
 import type { HaltChoice } from "~/lib/halt"
 import type { useLocationHandler } from "~/lib/useLocation"
 import type { IconName } from "~/theme/ui"
+import { AnimatedBadge } from "~/beui/components/animated-badge"
 import {
   AUTO_STOP_RULES,
   autoStopDeadline,
@@ -366,6 +365,7 @@ export default function BroadcastCard({
   const running =
     ownDevice && tracking.running && tracking.local?.sessionId === session.id
   const pendingStop = ownDevice && Boolean(tracking.local?.pendingStop)
+  const interrupted = ownDevice && (!running || pendingStop)
   const point = broadcastPoint(session, group?.position, now)
   const deadline = autoStopDeadline(session, now)
   const warnings = broadcastWarnings({
@@ -405,12 +405,23 @@ export default function BroadcastCard({
       ]}
     >
       <View style={s.headerRow}>
-        <View style={[s.badgeSurface, { backgroundColor: c.successSoft }]}>
+        <View
+          style={[
+            s.badgeSurface,
+            { backgroundColor: interrupted ? c.warningSoft : c.successSoft },
+          ]}
+        >
           <AnimatedBadge
-            status="success"
+            status={interrupted ? "warning" : "success"}
             pulse={running && !pendingStop && session.status === "active"}
           >
-            {ownDevice ? "TU DIFFUSES" : "EN DIRECT"}
+            {!ownDevice
+              ? "EN DIRECT"
+              : pendingStop
+                ? "ARRÊT EN ATTENTE"
+                : running
+                  ? "TU DIFFUSES"
+                  : "INTERROMPUE"}
           </AnimatedBadge>
         </View>
         <Label style={[s.small, { color: ink.muted }]}>
@@ -487,17 +498,21 @@ export default function BroadcastCard({
               </Label>
             </View>
           ))}
-          {ownDevice && tracking.error && Platform.OS !== "web" && (
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => void Linking.openSettings()}
-              style={({ pressed }) => [{ opacity: pressed ? 0.6 : 1 }]}
-            >
-              <Label style={[s.small, { color: ink.info, fontWeight: "700" }]}>
-                Ouvrir les réglages
-              </Label>
-            </Pressable>
-          )}
+          {(ownDevice || offeredToMe) &&
+            tracking.needsSettings &&
+            Platform.OS !== "web" && (
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => void Linking.openSettings()}
+                style={({ pressed }) => [{ opacity: pressed ? 0.6 : 1 }]}
+              >
+                <Label
+                  style={[s.small, { color: ink.info, fontWeight: "700" }]}
+                >
+                  Ouvrir les réglages
+                </Label>
+              </Pressable>
+            )}
         </View>
       )}
       {ownDevice && !running && !pendingStop && (
@@ -593,6 +608,7 @@ const s = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+    flexWrap: "wrap",
     gap: 12,
   },
   badgeSurface: { borderRadius: 999 },
