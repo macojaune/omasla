@@ -3,7 +3,7 @@ import { Linking, Platform, useWindowDimensions, View } from "react-native"
 import { useRouter } from "expo-router"
 
 import type { PublicCatalog, PublicGroup } from "@omasla/convex"
-import { positionFreshness } from "@omasla/convex"
+import { positionClock, positionFreshness } from "@omasla/convex"
 
 import type { Coordinate } from "~/lib/map-view"
 import { AnimatedBadge } from "~/beui/components/animated-badge"
@@ -132,13 +132,7 @@ export default function GroupDetailPanel({
               : `${source} · ${ageLabel(group.position, now)}`}
             {" · "}
             {group.position.observedAt === null ? "Reçu à " : "Relevé à "}
-            {new Date(
-              group.position.observedAt ?? group.position.receivedAt,
-            ).toLocaleTimeString("fr-FR", {
-              hour: "2-digit",
-              minute: "2-digit",
-              timeZone: "America/Guadeloupe",
-            })}
+            {positionClock(group.position)}
           </Label>
         ) : group.live ? (
           <Label muted style={{ fontSize: 15, lineHeight: 22 }}>

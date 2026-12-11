@@ -24,7 +24,7 @@ export function spotState(
   return visiblePosition(group, catalog, now) ? "seen" : "unseen"
 }
 
-/** Map flag state: a break or pause is shown over the age of a still point. */
+/** A break or pause keeps its label. The point fades regardless of that label. */
 export type BannerState =
   | "live"
   | "break"
@@ -37,13 +37,17 @@ export function bannerState(
   position: PublicPosition,
   catalog: PublicCatalog,
   now: number,
-): BannerState {
+): { state: BannerState; faded: boolean } {
   const halt = visibleHalt(group, catalog, now)
-  if (halt) return halt.kind
-  if (positionFreshness(position, catalog.policy, now) === "aging")
-    return "aging"
-  if (group.live && position.source === "referent") return "live"
-  return position.source === "community" ? "community" : "legacy"
+  const faded = positionFreshness(position, catalog.policy, now) === "aging"
+  if (halt) return { state: halt.kind, faded }
+  if (faded) return { state: "aging", faded }
+  if (group.live && position.source === "referent")
+    return { state: "live", faded }
+  return {
+    state: position.source === "community" ? "community" : "legacy",
+    faded,
+  }
 }
 
 export function spotCounts(catalog: PublicCatalog, now: number) {

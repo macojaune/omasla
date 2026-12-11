@@ -1,9 +1,15 @@
 import { describe, expect, it } from "vitest"
 
 import type { Id, PublicCatalog, PublicGroup } from "@omasla/convex"
+import {
+  initialFreshnessPolicy,
+  nextCatalogTickMs,
+  positionClock,
+} from "@omasla/convex"
 
 import type { Bounds } from "./map-view"
 import {
+  bannerState,
   carouselGroups,
   distanceLabel,
   distanceMeters,
@@ -61,6 +67,68 @@ const far = group("Lointain", false, position("community", 60_000, 16.3))
 const old = group("Ancien", false, position("community", 7_200_000))
 const none = group("Attente", false, null)
 const all = catalog([live, seen, aging, far, old, none])
+
+describe("one clock for live and public points", () => {
+  const filters = { filter: "all" as const, query: "" }
+  const minute = 60_000
+  it.each(["community", "referent"] as const)(
+    "fades and removes the %s marker without losing its time or opening a live group to additions",
+    (source) => {
+      const broadcasting = source === "referent"
+      const point = position(source, 0)
+      if (!point) throw new Error("Missing test point")
+      const g = group("Fictif", broadcasting, point)
+      const c = { ...catalog([g, none]), policy: initialFreshnessPolicy }
+      const fade = now + 5 * minute
+      const hide = now + 20 * minute
+      expect(nextCatalogTickMs(c, fade - 1)).toBe(1)
+      expect(bannerState(g, point, c, fade - 1).faded).toBe(false)
+      expect(bannerState(g, point, c, fade)).toEqual({
+        state: "aging",
+        faded: true,
+      })
+      expect(nextCatalogTickMs(c, hide - 321)).toBe(321)
+      expect(mapGroups(c, hide - 1, filters)).toEqual([g])
+      expect(groupAction(g, c, hide - 1).primary).toBe("go")
+      expect(mapGroups(c, hide, filters)).toEqual([])
+      expect(carouselGroups([g], c, hide, { bounds: null })).toEqual([])
+      expect(searchGroups(c, hide, "fictif")).toEqual([g])
+      expect(groupAction(g, c, hide).primary).toBe(
+        broadcasting ? "wait" : "observe",
+      )
+      expect(positionClock(point)).toBe("18:13")
+      expect(nextCatalogTickMs(c, hide)).toBe(15_000)
+    },
+  )
+
+  it("uses the first upcoming boundary and re-evaluates it when the console changes the policy", () => {
+    const c = catalog([seen, live, none])
+    const policy = { freshForMs: 35_000, hideAfterMs: 302_000 }
+    expect(nextCatalogTickMs({ ...c, policy }, now)).toBe(2_000)
+    expect(
+      nextCatalogTickMs(
+        { ...c, policy: { ...policy, hideAfterMs: 360_000 } },
+        now,
+      ),
+    ).toBe(5_000)
+    expect(nextCatalogTickMs({ ...c, policy: null }, now)).toBe(15_000)
+  })
+
+  it("dates delayed points by acquisition, and legacy points by receipt", () => {
+    const p = position("legacy", minute)
+    if (!p) throw new Error("Missing test point")
+    const late = { ...p, receivedAt: now }
+    expect(positionClock(late)).toBe("18:12")
+    const historic = {
+      ...late,
+      observedAt: null,
+      timestampBasis: "received" as const,
+    }
+    expect(positionClock(historic)).toBe("18:13")
+    const c = catalog([group("Historique", false, historic)])
+    expect(nextCatalogTickMs(c, now + policy.freshForMs - 500)).toBe(500)
+  })
+})
 
 describe("map state and filter chips", () => {
   it("classifies like « Ce soir » and counts every spotted group", () => {

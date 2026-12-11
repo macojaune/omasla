@@ -8,7 +8,7 @@ import "mapbox-gl/dist/mapbox-gl.css"
 import { useTheme } from "next-themes"
 
 import type { Id } from "@omasla/convex"
-import { positionFreshness } from "@omasla/convex"
+import { positionClock, positionFreshness } from "@omasla/convex"
 
 import type { CatalogState } from "~/hooks/usePublicCatalog"
 import { env } from "~/env"
@@ -87,10 +87,22 @@ export default function MapComponent({
       const element = document.createElement("button")
       element.type = "button"
       element.textContent = group.title
-      element.className = `rounded-md border px-3 py-2 text-sm font-semibold shadow ${freshness === "aging" ? "border-amber-700 bg-amber-100 text-amber-950" : "border-purple-900 bg-purple-700 text-white"}`
+      element.className = `rounded-md border px-3 py-2 text-sm font-semibold shadow ${freshness === "aging" ? "border-amber-700 bg-amber-100 text-amber-950 opacity-70" : "border-purple-900 bg-purple-700 text-white"}`
+      const source =
+        position.source === "community"
+          ? "Public"
+          : position.source === "referent"
+            ? group.live && freshness === "recent"
+              ? "En direct"
+              : "Référent"
+            : "Historique"
+      const detail = document.createElement("span")
+      detail.className = "block text-xs font-normal"
+      detail.textContent = `${source} · ${position.timestampBasis === "received" ? "reçu à " : ""}${positionClock(position)}`
+      element.append(detail)
       element.setAttribute(
         "aria-label",
-        `${group.title} — ${freshness === "aging" ? "position ancienne" : "position récente"}`,
+        `${group.title} — ${detail.textContent}, ${freshness === "aging" ? "position ancienne" : "position récente"}`,
       )
       element.addEventListener("click", () => onGroupSelect(group.id))
       markers.current.push(
@@ -124,7 +136,7 @@ export default function MapComponent({
 
   if (!env.NEXT_PUBLIC_MAPBOX_TOKEN)
     return (
-      <div className="flex h-full min-h-64 items-center justify-center bg-muted p-8 text-center text-sm">
+      <div className="bg-muted flex h-full min-h-64 items-center justify-center p-8 text-center text-sm">
         La carte est indisponible. Consulte les groupes et leurs dernières
         positions dans la liste.
       </div>
@@ -135,7 +147,7 @@ export default function MapComponent({
       {error && (
         <p
           role="status"
-          className="absolute left-4 right-4 top-4 rounded-md bg-background p-3 text-sm shadow"
+          className="bg-background absolute top-4 right-4 left-4 rounded-md p-3 text-sm shadow"
         >
           {error}
         </p>

@@ -1,6 +1,7 @@
 import { v } from "convex/values"
 
 import type { Id } from "./_generated/dataModel"
+import { initialFreshnessPolicy } from "../src/contracts"
 import { internal } from "./_generated/api"
 import { internalAction, internalMutation } from "./_generated/server"
 import { endSession } from "./lib/live"
@@ -212,8 +213,7 @@ export const seedNativeDemo = internalMutation({
     const now = Date.now()
     const policy = {
       ...previousPolicy.policy,
-      freshForMs: 3 * 60_000,
-      hideAfterMs: 15 * 60_000,
+      ...initialFreshnessPolicy,
       maxDurationMs: 2 * 60 * 60_000,
       zone: {
         latitude: 16.2422,

@@ -2,6 +2,7 @@ import { v } from "convex/values"
 
 import type { Doc, Id } from "./_generated/dataModel"
 import type { MutationCtx } from "./_generated/server"
+import { initialFreshnessPolicy } from "../src/contracts"
 import { internal } from "./_generated/api"
 import { internalMutation, internalQuery } from "./_generated/server"
 import { endSession } from "./lib/live"
@@ -49,8 +50,7 @@ export const ensurePolicy = internalMutation({
       createdBy: accountId,
       createdAt: Date.now(),
       policy: {
-        freshForMs: 5 * 60_000,
-        hideAfterMs: 45 * 60_000,
+        ...initialFreshnessPolicy,
         maxDurationMs: 4 * 3_600_000,
         maxFutureSkewMs: 60_000,
         maxSampleAgeMs: 5 * 60_000,
@@ -70,6 +70,37 @@ export const ensurePolicy = internalMutation({
       },
     })
     return { created: true, policyId }
+  },
+})
+
+/** Only the old replay seed is eligible. Keep the previous policy for live sessions. */
+export const migrateReplayFreshness = internalMutation({
+  args: { dryRun: v.boolean() },
+  handler: async (ctx, { dryRun }) => {
+    requireReplay()
+    const current = await ctx.db.query("trackingPolicies").order("desc").first()
+    if (
+      !current ||
+      current.policy.freshForMs !== 5 * 60_000 ||
+      current.policy.hideAfterMs !== 45 * 60_000 ||
+      (await ctx.db.get(current.createdBy))?.tokenIdentifier !== REPLAY_TOKEN
+    )
+      return { eligible: false, changed: false }
+    if (dryRun) return { eligible: true, changed: false }
+
+    const now = Date.now()
+    const policyId = await ctx.db.insert("trackingPolicies", {
+      createdBy: current.createdBy,
+      createdAt: now,
+      policy: { ...current.policy, ...initialFreshnessPolicy },
+    })
+    await ctx.db.insert("administrativeEvents", {
+      type: "policy_created",
+      actorId: current.createdBy,
+      occurredAt: now,
+      policyId,
+    })
+    return { eligible: true, changed: true, policyId }
   },
 })
 
