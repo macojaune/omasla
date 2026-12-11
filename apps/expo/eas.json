@@ -22,8 +22,24 @@
     "preview": {
       "extends": "base",
       "distribution": "internal",
+      "environment": "preview",
+      "channel": "terrain",
       "ios": {
         "simulator": false
+      }
+    },
+    "beta": {
+      "extends": "base",
+      "distribution": "store",
+      "environment": "preview",
+      "autoIncrement": true,
+      "ios": {
+        "simulator": false,
+        "channel": "beta-ios"
+      },
+      "android": {
+        "buildType": "app-bundle",
+        "channel": "beta-android"
       }
     },
     "production": {
@@ -38,6 +54,16 @@
     }
   },
   "submit": {
+    "beta": {
+      "ios": {
+        "bundleIdentifier": "com.marvinl.omasla"
+      },
+      "android": {
+        "applicationId": "com.marvinl.omasla",
+        "track": "internal",
+        "releaseStatus": "draft"
+      }
+    },
     "production": {}
   }
 }

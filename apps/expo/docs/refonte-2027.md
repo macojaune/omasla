@@ -17,9 +17,9 @@ La version 58 a été intégrée dans la [PR #65](https://github.com/macojaune/o
 
 Le SDK 58 prend en charge ces versions de React Native, Xcode et Android. Pour les mises à jour soumises en novembre 2026, Apple demande Xcode 26 ou ultérieur et le SDK iOS 26 ou ultérieur. Google Play demande une cible Android 36 minimum. [Matrice Expo 58](https://docs.expo.dev/versions/v58.0.0/) · [Exigences Apple](https://developer.apple.com/news/upcoming-requirements/) · [Exigences Google Play](https://developer.android.com/google/play/requirements/target-sdk).
 
-### Accès pour le build terrain
+### Builds terrain et bêta sur les stores
 
-Le projet configuré est `@marvinldotcom/omasla-app`. Sur le Mac de recette, `eas whoami` indique une session déconnectée. Le trousseau macOS indique zéro identité de signature valide. Le keystore Android local s’ouvre avec l’alias configuré et contient une clé privée. Son association à la clé d’import Play reste à vérifier. Marvin détient les accès EAS, Apple Developer et Play Console nécessaires pour vérifier les rôles, la signature de distribution et les numéros de build distants. MAR-418 nécessite également un iPhone et un Android physiques pour installer un build interne et tester le suivi écran verrouillé.
+Le [guide de distribution DEV](./beta-stores.md) détaille les profils, les contrôles de configuration et la recette physique de [MAR-418](https://linear.app/marvinl/issue/MAR-418). Le 29 novembre, le keystore Android local s’ouvrait avec l’alias configuré. Vérifier sa correspondance avec le certificat d’import Play avant de l’utiliser.
 
 ## Historique de la migration vers le SDK 57
 
