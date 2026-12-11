@@ -141,7 +141,7 @@ export default function Broadcast() {
                 {!feedbackInCard && tracking.error && (
                   <>
                     <Notice tone="error">{tracking.error}</Notice>
-                    {Platform.OS !== "web" && (
+                    {tracking.needsSettings && Platform.OS !== "web" && (
                       <Button
                         title="Ouvrir les réglages"
                         variant="secondary"

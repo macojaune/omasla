@@ -1,86 +1,39 @@
-# Politique de confidentialité de Omasla
+---
+title: Politique de confidentialité
+date: "11 décembre 2026"
+description: "Comment Omasla utilise ta position et tes données, et comment exercer tes droits."
+---
 
-La présente Politique de confidentialité décrit la façon dont vos informations personnelles sont recueillies, utilisées et partagées lorsque vous vous rendesur omasla.fr (le « Site »)
+**MarvinL.com** édite le site et l’application Omasla et décide de l’utilisation de tes données. Tu peux consulter les groupes, leurs fiches et la carte sans compte et sans donner accès à ta position.
 
-## INFORMATIONS PERSONNELLES RECUEILLIES
+## Quand Omasla utilise ta position
 
-Lorsque vous vous rendez sur le Site, nous recueillons automatiquement certaines informations concernant votre appareil, notamment des informations sur votre navigateur web, votre adresse IP, votre fuseau horaire et certains des cookies qui sont installés sur votre appareil. En outre, lorsque vous
-parcourez le Site, nous recueillons des informations sur les pages web que vous consultez, les sites web ou les termes de recherche qui vous ont permis d'arriver sur le Site, ainsi que des informations sur la manière dont vous interagissez avec le Site. Nous désignons ces informations
-collectées automatiquement sous l'appellation « Informations sur l'appareil ».
-Nous recueillons les Informations sur l'appareil à l'aide des technologies suivantes :
-FICHIERS TÉMOINS (COOKIES)
-Voici une liste de fichiers témoins que nous utilisons. Nous les avons énumérés ici pour que vous ayez la possibilité de choisir si vous souhaitez les
-autoriser ou non.
-\_session_id, identificateur unique de session, permet à Shopify de stocker les informations relatives à votre session (référent, page de renvoi, etc.).
-\_shopify_visit, aucune donnée retenue, persiste pendant 30 minutes depuis la dernière visite. Utilisé par le système interne de suivi des statistiques du
-fournisseur de notre site web pour enregistrer le nombre de visites.
-\_shopify_uniq, aucune donnée retenue, expire à minuit (selon l’emplacement du visiteur) le jour suivant. Calcule le nombre de visites d’une boutique par
-client unique.
-cart, identificateur unique, persiste pendant 2 semaines, stocke l’information relative à votre panier d’achat.
-\_secure_session_id, identificateur unique de session
-storefront_digest, identificateur unique, indéfini si la boutique possède un mot de passe, il est utilisé pour savoir si le visiteur actuel a accès.
+- **Me situer sur la carte.** À ta demande, ton appareil utilise ta position pour centrer la carte. Cette action ne publie aucun point pour un groupe. Si tu ouvres un itinéraire, l’application de navigation que tu choisis reçoit le point de destination.
+- **Ajouter une position.** Lorsque tu confirmes que tu vois passer un groupe, Omasla enregistre ton compte, le groupe, le point GPS, l’heure et, si elle est disponible, la précision du relevé. Cette action ne lance aucun suivi continu.
+- **Diffuser pour mon groupe.** Seuls les membres habilités peuvent démarrer une diffusion. Omasla recueille et transmet alors des positions précises, même en arrière-plan et écran verrouillé. La date, la précision et la vitesse disponibles servent à vérifier les relevés. Un identifiant d’installation et une session permettent de reconnaître le téléphone autorisé et de refuser les envois tardifs.
 
-- Les « fichiers journaux » suivent l'activité du Site et recueillent des données telles que votre adresse IP, le type de navigateur que vous utilisez, votre
-  fournisseur d'accès Internet, vos pages référentes et de sortie, et vos données d'horodatage (date et heure).
-- Les « pixels invisibles », les « balises » et les « pixels » sont des fichiers électroniques qui enregistrent des informations sur la façon dont vous parcourele Site.
-  [[INSÉRER LES DESCRIPTIONS DES AUTRES TYPES DE TECHNOLOGIES DE SUIVI QUE VOUS UTILISEZ]]
-  Par ailleurs, lorsque vous effectuez ou tentez d'effectuer un achat par le biais du Site, nous recueillons certaines informations vous concernant,
-  notamment votre nom, votre adresse de facturation, votre adresse d'expédition, vos informations de paiement (y compris vos numéros de cartes de créd[[INSÉRER LES AUTRES MOYENS DE PAIEMENT ACCEPTÉS, LE CAS ÉCHÉANT]], votre adresse e-mail et votre numéro de téléphone. Ces informations
-  collectées automatiquement sont désignées par l’appellation « Informations sur la commande ».
-  [[INSÉRER TOUTES LES AUTRES INFORMATIONS QUE VOUS RECUEILLEZ, LE CAS ÉCHÉANT : DONNÉES HORS LIGNE, DONNÉES/LISTES ACHETÉES À DES FINDE MARKETING]]
-  Lorsque nous utilisons l'expression « Informations personnelles » dans la présente Politique de confidentialité, nous faisons allusion à la fois aux
-  Informations sur l'appareil et aux Informations sur la commande.
-  COMMENT UTILISONS-NOUS VOS INFORMATIONS PERSONNELLES ?
-  En règle générale, nous utilisons les Informations sur la commande que nous recueillons pour traiter toute commande passée par le biais du Site (y
-  compris pour traiter vos informations de paiement, organiser l'expédition de votre commande et vous fournir des factures et/ou des confirmations de
-  compris pour traiter vos informations de paiement, organiser lexpédition de votre commande et vous fournir des factures et/ou des confirmations de
-  commande). En outre, nous utilisons ces Informations sur la commande pour :
-  communiquer avec vous ;
-  évaluer les fraudes ou risques potentiels ; et
-  lorsque cela correspond aux préférences que vous nous avez communiquées, vous fournir des informations ou des publicités concernant nos produits ouservices.
-  [[INSÉRER LES AUTRES UTILISATIONS QUI SONT FAITES DES INFORMATIONS SUR LA COMMANDE]]
-  Nous utilisons les Informations sur l'appareil (en particulier votre adresse IP) que nous recueillons pour évaluer les fraudes ou risques potentiels et, de
-  manière plus générale, pour améliorer et optimiser notre Site (par exemple, en générant des analyses sur la façon dont nos clients parcourent et
-  interagissent avec le Site, et pour évaluer la réussite de nos campagnes de publicité et de marketing).
-  [[INSÉRER LES AUTRES UTILISATIONS QUI SONT FAITES DES INFORMATIONS SUR L'APPAREIL, NOTAMMENT EN MATIÈRE DE PUBLICITÉ ET DE RECIBLAGE]PARTAGE DE VOS INFORMATIONS PERSONNELLES
-Nous partageons vos Informations personnelles avec des tiers qui nous aident à les utiliser aux fins décrites précédemment. Par exemple, nous utilisonsShopify pour héberger notre boutique en ligne – pour en savoir plus sur l'utilisation de vos Informations personnelles par Shopify, veuillez consulter la
-page suivante : https://www.shopify.fr/legal/confidentialite. Nous utilisons également Google Analytics pour mieux comprendre comment nos clients
-utilisent le Site – pour en savoir plus sur l'utilisation de vos Informations personnelles par Google, veuillez consulter la page suivante :
-https://www.google.com/intl/fr/policies/privacy/. Vous pouvez aussi désactiver Google Analytics ici : https://tools.google.com/dlpage/gaoptout.
-Enfin, il se peut que nous partagions aussi vos Informations personnelles pour respecter les lois et règlementations applicables, répondre à une
-assignation, à un mandat de perquisition ou à toute autre demande légale de renseignements que nous recevons, ou pour protéger nos droits.
-[[INCLURE LE PARAGRAPHE SUIVANT SI VOUS UTILISEZ LE MARKETING DE RELANCE OU LA PUBLICITÉ CIBLÉE]]
-  PUBLICITÉ COMPORTEMENTALE
-  Comme indiqué ci-dessus, nous utilisons vos Informations personnelles pour vous proposer des publicités ciblées ou des messages de marketing qui,
-  selon nous, pourraient vous intéresser. Pour en savoir plus sur le fonctionnement de la publicité ciblée, vous pouvez consulter la page d'information de laNetwork Advertising Initiative (NAI) à l'adresse suivante : http://www.networkadvertising.org/understanding-online-advertising/how-does-it-work.
-  Vous pouvez refuser la publicité ciblée ici :
-  [[INCLURE LES LIENS DE DÉSACTIVATION DES SERVICES UTILISÉS.
-QUELQUES LIENS COURANTS :
-FACEBOOK – https://www.facebook.com/settings/?tab=ads
-GOOGLE – https://www.google.com/settings/ads/anonymous
-BING – https://about.ads.microsoft.com/fr-fr/ressources/politiques/annonces-personnalisees]]
-  En outre, vous pouvez refuser certains de ces services en vous rendant sur le portail de désactivation de Digital Advertising Alliance à l'adresse suivante :
-  https://optout.aboutads.info/?c=3&lang=fr.
-  NE PAS SUIVRE
-  Veuillez noter que nous ne modifions pas la collecte de données de notre Site et nos pratiques d'utilisation lorsque nous détectons un signal « Ne pas
-  suivre » sur votre navigateur.
-  [[INCLURE LE PARAGRAPHE SUIVANT SI VOUS VOUS SITUEZ EN EUROPE OU SI VOTRE BOUTIQUE A DES CLIENTS EN EUROPE]]
-  VOS DROITS
-  Si vous êtes résident(e) européen(ne), vous disposez d'un droit d'accès aux informations personnelles que nous détenons à votre sujet et vous pouvez
-  demander à ce qu'elles soient corrigées, mises à jour ou supprimées. Si vous souhaitez exercer ce droit, veuillez nous contacter au moyen des
-  coordonnées précisées ci-dessous.
-  Par ailleurs, si vous êtes résident(e) européen(ne), notez que nous traitons vos informations dans le but de remplir nos obligations contractuelles à votreégard (par exemple si vous passez une commande sur le Site) ou de poursuivre nos intérêts commerciaux légitimes, énumérés ci-dessus. Veuillez
-  également noter que vos informations seront transférées hors de l'Europe, y compris au Canada et aux États-Unis.
-  RÉTENTION DES DONNÉES
-  Lorsque vous passez une commande par l'intermédiaire du Site, nous conservons les Informations sur votre commande dans nos dossiers, sauf si et
-  jusqu'à ce que vous nous demandiez de les supprimer.
-  [[INSÉRER LE PARAGRAPHE SUIVANT EN CAS D'OBLIGATION D'ÂGE MINIMUM]]
-  MINEURS
-  Le Site n'est pas destiné aux individus de moins de [[INSÉRER L'ÂGE]].
-  CHANGEMENTS
-  Nous pouvons être amenés à modifier la présente politique de confidentialité de temps à autre afin d'y refléter, par exemple, les changements apportés ànos pratiques ou pour d'autres motifs opérationnels, juridiques ou réglementaires.
-  NOUS CONTACTER
-  Pour en savoir plus sur nos pratiques de confidentialité, si vous avez des questions ou si vous souhaitez déposer une réclamation, veuillez nous contacterpar e-mail à contact@marvinl.com, ou par courrier à l'adresse suivante :
-  5 rue des suisses, Paris, Paris, 75014, France
-  Propulsé par Shopify
-  www.shopify.fr
+Tu peux arrêter la diffusion dans l’application et retirer l’autorisation dans les réglages du téléphone. La permanence peut arrêter un direct ou retirer un signalement. En cas de perte de réseau, le téléphone peut prendre connaissance d’un arrêt à distance seulement à la reconnexion.
+
+## Ce que les autres voient
+
+Le public voit le groupe, le dernier point disponible, sa source et son heure, ainsi que l’état du direct. Ton nom, ton adresse et ton identifiant de compte ne figurent pas sur la carte. Une position de groupe peut quand même révéler où tu te trouves. Le retrait du repère de la carte ne supprime pas le relevé de l’historique.
+
+## Compte, assistance et accès
+
+Clerk gère la connexion et les moyens d’identification que tu choisis. Omasla utilise un identifiant de compte, un rôle et, le cas échéant, les groupes pour lesquels tu peux diffuser. L’équipe habilitée consulte les sessions et les événements nécessaires à la sécurité du suivi et à la modération. Les alertes locales de suivi passent par ton téléphone.
+
+Si tu utilises le [formulaire de contact](/contact), ton adresse de réponse et ton message sont réservés aux administrateurs. Ils servent à traiter ta demande. Si les alertes par courriel sont activées, Brevo transmet à l’éditeur un avis de réception sans le texte de ta demande ni ton adresse.
+
+## Services et conservation
+
+Convex héberge les données de suivi et les demandes. La carte mobile utilise MapLibre et le fond de carte de l’IGN. La carte web utilise Mapbox. Les fournisseurs de fonds de carte reçoivent les requêtes des zones affichées et les informations techniques de connexion, dont l’adresse IP. Lorsque la mesure d’audience est activée sur le site, Umami mesure les visites.
+
+La connexion et les contributions permettent de fournir le service demandé. L’accès à la localisation dépend de ton autorisation. La prévention des abus et la modération répondent à l’intérêt légitime de MarvinL.com de protéger les groupes et les utilisateurs.
+
+Le compte et les habilitations sont utiles tant que ton compte reste ouvert. Pour la saison 2027, MarvinL.com prévoit de détacher les relevés de diffusion des comptes après le mercredi des Cendres, ou dès la suppression du compte si elle intervient avant. Le groupe, le point et l’heure sont conservés pour l’historique et les statistiques. Les demandes de contact sont effacées de la console une fois traitées.
+
+## Tes droits
+
+Tu peux demander l’accès à tes données, leur rectification, leur effacement, leur portabilité ou la limitation de leur traitement, et t’opposer aux traitements qui le permettent. [Écris à MarvinL.com](/contact) pour ces demandes. Une vérification d’identité peut être nécessaire. Tu peux aussi [saisir la CNIL](https://www.cnil.fr/fr/plaintes).
+
+Pour [supprimer ton compte Omasla](/suppression-de-compte), confirme ta demande sur le site ou dans l’onglet **Moi** de l’application.

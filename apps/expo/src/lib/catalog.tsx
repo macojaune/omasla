@@ -14,7 +14,7 @@ import { useNetInfo } from "@react-native-community/netinfo"
 import { useConvex } from "convex/react"
 
 import type { PublicCatalog } from "@omasla/convex"
-import { api } from "@omasla/convex"
+import { api, nextCatalogTickMs } from "@omasla/convex"
 
 import type { CachedCatalog } from "./catalog-model"
 import { catalogTime, parseCachedCatalog } from "./catalog-model"
@@ -107,18 +107,32 @@ export function CatalogProvider({ children }: PropsWithChildren) {
     }
     const unsubscribe = watch.onUpdate(update)
     update()
-    const appState = AppState.addEventListener("change", (state) => {
-      if (state === "active") setTick(Date.now())
-    })
-    const timer = setInterval(() => setTick(Date.now()), 15_000)
     return () => {
       active = false
       unsubscribe()
-      appState.remove()
-      clearInterval(timer)
       clearTimeout(initialTimeout)
     }
   }, [convex, save])
+  useEffect(() => {
+    if (!snapshot) return
+    let timer: ReturnType<typeof setTimeout>
+    const update = () => {
+      const localNow = Date.now()
+      setTick(localNow)
+      const now = catalogTime(snapshot, localNow)
+      timer = setTimeout(update, nextCatalogTickMs(snapshot.data, now))
+    }
+    update()
+    const appState = AppState.addEventListener("change", (state) => {
+      if (state !== "active") return
+      clearTimeout(timer)
+      update()
+    })
+    return () => {
+      appState.remove()
+      clearTimeout(timer)
+    }
+  }, [snapshot])
   const refresh = useCallback(() => {
     if (offline || refreshing) return
     setRefreshing(true)

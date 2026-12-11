@@ -5,6 +5,11 @@ export interface FreshnessPolicy {
   freshForMs: number
   hideAfterMs: number
 }
+/** Initial values for seeded environments. Clients always use the current server policy. */
+export const initialFreshnessPolicy: FreshnessPolicy = {
+  freshForMs: 5 * 60_000,
+  hideAfterMs: 20 * 60_000,
+}
 export type PositionFreshness =
   | "absent"
   | "unconfigured"
@@ -96,4 +101,31 @@ export function positionFreshness(
   const age = Math.max(0, now - (position.observedAt ?? position.receivedAt))
   if (age >= policy.hideAfterMs) return "hidden"
   return age >= policy.freshForMs ? "aging" : "recent"
+}
+
+/** Refresh relative labels at least every 15 s, and markers at each policy boundary. */
+export function nextCatalogTickMs(catalog: PublicCatalog, now: number) {
+  let delay = 15_000
+  const { policy } = catalog
+  if (!policy) return delay
+  for (const { position } of catalog.groups) {
+    if (!position) continue
+    const age = now - (position.observedAt ?? position.receivedAt)
+    if (age < policy.freshForMs)
+      delay = Math.min(delay, policy.freshForMs - age)
+    else if (age < policy.hideAfterMs)
+      delay = Math.min(delay, policy.hideAfterMs - age)
+  }
+  return Math.ceil(delay)
+}
+
+/** The time on a group sheet is local to the outing, even for viewers abroad. */
+export function positionClock(position: PublicPosition) {
+  return new Date(
+    position.observedAt ?? position.receivedAt,
+  ).toLocaleTimeString("fr-FR", {
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "America/Guadeloupe",
+  })
 }

@@ -2,7 +2,7 @@ import { formatDistance } from "date-fns"
 import { fr } from "date-fns/locale"
 
 import type { FreshnessPolicy, PublicGroup } from "@omasla/convex"
-import { positionFreshness } from "@omasla/convex"
+import { positionClock, positionFreshness } from "@omasla/convex"
 import { Card } from "@omasla/ui/card"
 
 interface GroupCardProps {
@@ -43,15 +43,25 @@ export function GroupCard({
         <div className="flex items-start justify-between gap-2">
           <h3 className="font-semibold">{group.title}</h3>
           {group.live && (
-            <span className="shrink-0 rounded-md border border-primary px-2 py-1 text-xs">
+            <span className="border-primary shrink-0 rounded-md border px-2 py-1 text-xs">
               Live
             </span>
           )}
         </div>
         {position ? (
-          <p className="mt-1 text-xs text-muted-foreground">
+          <p className="text-muted-foreground mt-1 text-xs">
             {source} ·{" "}
-            {position.timestampBasis === "received" ? "reçue " : "observée "}
+            {position.timestampBasis === "received"
+              ? "reçue à "
+              : "observée à "}
+            <time
+              dateTime={new Date(
+                position.observedAt ?? position.receivedAt,
+              ).toISOString()}
+            >
+              {positionClock(position)}
+            </time>
+            {" · "}
             {formatDistance(position.observedAt ?? position.receivedAt, now, {
               addSuffix: true,
               locale: fr,
@@ -71,7 +81,7 @@ export function GroupCard({
             )}
           </p>
         ) : (
-          <p className="mt-1 text-xs text-muted-foreground">
+          <p className="text-muted-foreground mt-1 text-xs">
             {group.live
               ? "En attente de position du référent"
               : "Aucune position disponible"}

@@ -59,13 +59,31 @@ try {
     "/map",
     "/login",
     "/admin",
+    "/contact",
+    "/suppression-de-compte",
     "/mentions-legales",
     "/politique-de-confidentialite",
   ]) {
     const page = await request(path, 200)
     assert.match(page.headers.get("content-type") ?? "", /^text\/html/, path)
     if (path === "/admin") assert.match(await page.text(), /Connexion requise/)
-    else await page.body?.cancel()
+    else if (
+      path === "/contact" ||
+      path === "/suppression-de-compte" ||
+      path === "/politique-de-confidentialite" ||
+      path === "/mentions-legales"
+    ) {
+      const body = await page.text()
+      assert.doesNotMatch(
+        body,
+        /shopify|mailto:|@marvinl\.com|@omasla\.fr|INSÉRER/i,
+      )
+      if (path === "/contact") assert.match(body, /Envoyer mon message/)
+      if (path === "/suppression-de-compte")
+        assert.match(body, /Me connecter pour confirmer/)
+      if (path === "/politique-de-confidentialite")
+        assert.match(body, /arrière-plan/)
+    } else await page.body?.cancel()
   }
   await request("/page-introuvable-qa", 404)
   const providers = await request("/api/auth/providers", 200)

@@ -1,13 +1,14 @@
-import { useEffect, useState } from "react"
-import { Linking, ScrollView, StyleSheet, View } from "react-native"
+import { useEffect, useRef, useState } from "react"
+import { Linking, Pressable, ScrollView, StyleSheet, View } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { useRouter } from "expo-router"
-import { useConvexAuth, usePaginatedQuery } from "convex/react"
+import { useConvexAuth, usePaginatedQuery, useQueries } from "convex/react"
 
 import { api } from "@omasla/convex"
 
 import MapSources from "~/components/map-sources"
 import SignInPanel from "~/components/sign-in-panel"
+import { requestAccountDeletion } from "~/lib/account-deletion"
 import {
   cancelPendingActivations,
   markStopping,
@@ -34,6 +35,75 @@ const guestBenefits = [
   "Ajoute la position d’un groupe que tu vois passer.",
   "Membre d’un groupe ? Diffuse sa position pendant la sortie.",
 ] as const
+
+const publicLinks = [
+  {
+    title: "Politique de confidentialité",
+    path: "/politique-de-confidentialite",
+  },
+  { title: "Contacter l’équipe", path: "/contact" },
+] as const
+
+const deletionQuery = {
+  pending: { query: api.contact.deletionPending, args: {} },
+}
+
+// Mounted only while Convex is authenticated, keyed to one signed-in user.
+function AccountDeletion({ disabled }: { disabled: boolean }) {
+  const pending: unknown = useQueries(deletionQuery).pending
+  const [submitted, setSubmitted] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const mounted = useRef(true)
+  useEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+    }
+  }, [])
+
+  async function submit() {
+    if (busy || disabled || pending !== false || submitted) return
+    setBusy(true)
+    setError(null)
+    try {
+      const received = await requestAccountDeletion(() => mounted.current)
+      if (mounted.current && received) setSubmitted(true)
+    } catch (failure) {
+      if (mounted.current) setError(friendlyError(failure))
+    } finally {
+      if (mounted.current) setBusy(false)
+    }
+  }
+
+  if (submitted || pending === true)
+    return (
+      <Notice>
+        Ta demande de suppression a bien été reçue. Ton compte reste actif
+        jusqu’à son traitement par MarvinL.com.
+      </Notice>
+    )
+  if (pending === undefined) return <LoadingIndicator />
+  if (pending !== false)
+    return (
+      <Notice tone="error">
+        Impossible de vérifier ta demande de suppression. Vérifie ta connexion
+        et réessaie.
+      </Notice>
+    )
+  return (
+    <>
+      {error && <Notice tone="error">{error}</Notice>}
+      <Button
+        title="Supprimer mon compte"
+        variant="danger"
+        busy={busy}
+        disabled={disabled}
+        onPress={() => void submit()}
+      />
+    </>
+  )
+}
 
 function MyObservations() {
   const { results, status, loadMore } = usePaginatedQuery(
@@ -121,10 +191,10 @@ export default function Moi() {
       setBusy(false)
     }
   }
-  async function openWebsite() {
+  async function openWebsite(path = "") {
     setError(null)
     try {
-      await Linking.openURL(getBaseUrl())
+      await Linking.openURL(`${getBaseUrl()}${path}`)
     } catch {
       setError("Le site Omasla ne peut pas s’ouvrir pour le moment.")
     }
@@ -245,6 +315,12 @@ export default function Moi() {
                   La diffusion en cours sera arrêtée avant la déconnexion.
                 </Label>
               )}
+              {convexAuth.isAuthenticated && auth.user && (
+                <AccountDeletion
+                  key={auth.user.id}
+                  disabled={busy || tracking.busy}
+                />
+              )}
             </View>
           </>
         )}
@@ -254,6 +330,21 @@ export default function Moi() {
           variant="secondary"
           onPress={() => void openWebsite()}
         />
+        <View>
+          {publicLinks.map(({ title, path }) => (
+            <Pressable
+              key={path}
+              accessibilityRole="link"
+              accessibilityLabel={title}
+              accessibilityHint="Ouvre le site Omasla dans ton navigateur."
+              onPress={() => void openWebsite(path)}
+              style={({ pressed }) => [s.link, { opacity: pressed ? 0.6 : 1 }]}
+            >
+              <Label style={[s.linkText, { color: c.primary }]}>{title}</Label>
+              <Icon name="arrow" color={c.primary} size={16} />
+            </Pressable>
+          ))}
+        </View>
         <MapSources />
       </ScrollView>
     </SafeAreaView>
@@ -286,4 +377,6 @@ const s = StyleSheet.create({
   groupHeading: { flexDirection: "row", alignItems: "center", gap: 12 },
   profile: { flexDirection: "row", alignItems: "center", gap: 14 },
   historyItem: { gap: 4 },
+  link: { minHeight: 48, flexDirection: "row", alignItems: "center", gap: 8 },
+  linkText: { flexShrink: 1, fontSize: 16, fontWeight: "600" },
 })

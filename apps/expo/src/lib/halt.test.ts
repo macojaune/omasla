@@ -14,7 +14,7 @@ import { bannerState } from "./map-view"
 // Fictional group and coordinates, test only.
 const now = 1_800_000_000_000
 const MINUTE = 60_000
-const policy = { freshForMs: 5 * MINUTE, hideAfterMs: 45 * MINUTE }
+const policy = { freshForMs: 5 * MINUTE, hideAfterMs: 20 * MINUTE }
 const group = (
   over: Partial<PublicGroup> & { age?: number } = {},
 ): PublicGroup => {
@@ -54,7 +54,10 @@ describe("break and pause", () => {
     expect(positionLabel(g, c, now)).toBe(
       "En break · joue sur place depuis 12 min",
     )
-    expect(bannerState(g, point(g), c, now)).toBe("break")
+    expect(bannerState(g, point(g), c, now)).toEqual({
+      state: "break",
+      faded: false,
+    })
     expect(haltDetail({ kind: "break", since: now - 12 * MINUTE })).toMatch(
       /c’est le moment d’y aller/,
     )
@@ -62,18 +65,21 @@ describe("break and pause", () => {
 
   it("keeps a still group live while its point ages", () => {
     const g = group({
-      age: 20 * MINUTE,
+      age: 5 * MINUTE,
       halt: { kind: "pause", since: now - 25 * MINUTE },
     })
     const c = catalog([g])
     expect(isLiveNow(g, c, now)).toBe(true)
     expect(positionLabel(g, c, now)).toBe("En pause depuis 25 min")
-    expect(bannerState(g, point(g), c, now)).toBe("pause")
+    expect(bannerState(g, point(g), c, now)).toEqual({
+      state: "pause",
+      faded: true,
+    })
   })
 
   it("hides the state once the point is hidden or the group is not live", () => {
     const hidden = group({
-      age: 50 * MINUTE,
+      age: 20 * MINUTE,
       halt: { kind: "pause", since: now - 55 * MINUTE },
     })
     expect(visibleHalt(hidden, catalog([hidden]), now)).toBeNull()

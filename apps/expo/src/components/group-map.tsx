@@ -343,17 +343,18 @@ export default function GroupMap({
           ...visible.filter(({ group }) => group.id !== highlightedId),
           ...visible.filter(({ group }) => group.id === highlightedId),
         ].map(({ group, position }) => {
-          const state = bannerState(group, position, catalog, now)
+          const { state, faded } = bannerState(group, position, catalog, now)
           const halt = visibleHalt(group, catalog, now)
           const selected = selectedId === group.id
-          const description = `${group.title}. ${positionLabel(group, catalog, now)}${halt ? "" : `, ${ageLabel(position, now)}`}. Voir le groupe`
+          const description = `${group.title}. ${positionLabel(group, catalog, now)}. Point ${ageLabel(position, now)}. Voir le groupe`
           const banner = (
             <GroupBanner
               group={group}
               selected={selected || highlightedId === group.id}
               compact={zoom < COMPACT_ZOOM}
               state={state}
-              label={positionLabel(group, catalog, now)}
+              faded={faded}
+              label={description}
               // During a break or pause the flag shows how long it has lasted.
               age={halt ? haltDuration(halt, now) : ageLabel(position, now)}
               // iOS routes taps through the native annotation, once.

@@ -38,6 +38,9 @@ describe("devReplay", () => {
       t.mutation(internal.devReplay.ensurePolicy, {}),
     ).rejects.toThrow(/DEV_REPLAY_DISABLED/)
     await expect(
+      t.mutation(internal.devReplay.migrateReplayFreshness, { dryRun: false }),
+    ).rejects.toThrow(/DEV_REPLAY_DISABLED/)
+    await expect(
       t.mutation(internal.devReplay.push, {
         runId: "test",
         seq: 0,
@@ -67,6 +70,10 @@ describe("devReplay", () => {
       busy: 0,
     })
     let catalog = await t.query(api.catalog.list, {})
+    expect(catalog.policy).toEqual({
+      freshForMs: 300_000,
+      hideAfterMs: 1_200_000,
+    })
     const a = catalog.groups.find((g) => g.id === alpha)
     const b = catalog.groups.find((g) => g.id === beta)
     expect(a?.live).toBe(true)
@@ -98,6 +105,105 @@ describe("devReplay", () => {
     catalog = await t.query(api.catalog.list, {})
     expect(catalog.groups.every((g) => g.position === null)).toBe(true)
   })
+
+  it("previews and versions only the old replay freshness without changing a running session", async () => {
+    vi.stubEnv("ALLOW_DEV_REPLAY", "true")
+    const { t } = await setup()
+    const { policyId } = await t.mutation(internal.devReplay.ensurePolicy, {})
+    const original = await t.run(async (ctx) => {
+      const row = await ctx.db.get(policyId)
+      if (!row) throw new Error("Missing test policy")
+      const policy = {
+        ...row.policy,
+        hideAfterMs: 2_700_000,
+        maxAccuracyMeters: 53,
+      }
+      await ctx.db.patch(policyId, { policy })
+      return policy
+    })
+    await t.mutation(internal.devReplay.push, {
+      runId: "freshness",
+      seq: 0,
+      samples: [sample("Groupe fictif A", true)],
+    })
+    const migrate = (dryRun: boolean) =>
+      t.mutation(internal.devReplay.migrateReplayFreshness, { dryRun })
+    expect(await migrate(true)).toEqual({ eligible: true, changed: false })
+    expect(
+      await t.run((ctx) => ctx.db.query("trackingPolicies").collect()),
+    ).toHaveLength(1)
+    expect(await migrate(false)).toMatchObject({
+      eligible: true,
+      changed: true,
+    })
+    expect(await migrate(false)).toEqual({ eligible: false, changed: false })
+    const rows = await t.run((ctx) =>
+      ctx.db.query("trackingPolicies").collect(),
+    )
+    expect(rows.map((row) => row.policy)).toEqual([
+      original,
+      { ...original, hideAfterMs: 1_200_000 },
+    ])
+    expect(
+      await t.run((ctx) => ctx.db.query("liveSessions").first()),
+    ).toMatchObject({ policyId, policy: original })
+    expect(
+      await t.run((ctx) => ctx.db.query("administrativeEvents").collect()),
+    ).toMatchObject([{ type: "policy_created", policyId: rows[1]?._id }])
+    expect((await t.query(api.catalog.list, {})).policy).toEqual({
+      freshForMs: 300_000,
+      hideAfterMs: 1_200_000,
+    })
+  })
+
+  it.each([
+    { owner: "replay", freshForMs: 300_000, hideAfterMs: 900_000 },
+    { owner: "replay", freshForMs: 240_000, hideAfterMs: 2_700_000 },
+    { owner: "moderator", freshForMs: 300_000, hideAfterMs: 2_700_000 },
+  ])(
+    "leaves calibrated and manually created policies intact ($owner, $freshForMs, $hideAfterMs)",
+    async ({ owner, freshForMs, hideAfterMs }) => {
+      vi.stubEnv("ALLOW_DEV_REPLAY", "true")
+      const { t } = await setup()
+      const { policyId } = await t.mutation(internal.devReplay.ensurePolicy, {})
+      await t.run(async (ctx) => {
+        const row = await ctx.db.get(policyId)
+        if (!row) throw new Error("Missing test policy")
+        const createdBy =
+          owner === "replay"
+            ? row.createdBy
+            : await ctx.db.insert("accounts", {
+                tokenIdentifier: "simulation|moderator",
+                subject: "moderator",
+                issuer: "simulation",
+                role: "moderator",
+              })
+        await ctx.db.patch(policyId, {
+          createdBy,
+          policy: { ...row.policy, freshForMs, hideAfterMs },
+        })
+      })
+      expect(await t.mutation(internal.devReplay.ensurePolicy, {})).toEqual({
+        created: false,
+        policyId,
+      })
+      expect(
+        await t.mutation(internal.devReplay.migrateReplayFreshness, {
+          dryRun: false,
+        }),
+      ).toEqual({ eligible: false, changed: false })
+      expect((await t.query(api.catalog.list, {})).policy).toEqual({
+        freshForMs,
+        hideAfterMs,
+      })
+      expect(
+        await t.run((ctx) => ctx.db.query("trackingPolicies").collect()),
+      ).toHaveLength(1)
+      expect(
+        await t.run((ctx) => ctx.db.query("administrativeEvents").collect()),
+      ).toHaveLength(0)
+    },
+  )
 
   it("never takes over a group that is already live", async () => {
     vi.stubEnv("ALLOW_DEV_REPLAY", "true")

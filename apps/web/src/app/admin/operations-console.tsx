@@ -35,7 +35,7 @@ async function authorizedClient(accessToken: () => Promise<string | null>) {
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="min-w-0 space-y-4 rounded-xl border bg-card p-5">
+    <section className="bg-card min-w-0 space-y-4 rounded-xl border p-5">
       <h2 className="text-xl font-semibold">{title}</h2>
       {children}
     </section>
@@ -74,11 +74,11 @@ export function OperationsConsole({ signedIn }: { signedIn: boolean }) {
     <main className="mx-auto min-h-screen max-w-6xl space-y-8 px-4 py-8 sm:px-8">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <Link to="/map" className="text-sm text-primary underline">
+          <Link to="/map" className="text-primary text-sm underline">
             ← Retour aux groupes
           </Link>
           <h1 className="mt-3 text-3xl font-bold">Permanence terrain</h1>
-          <p className="mt-2 text-muted-foreground">
+          <p className="text-muted-foreground mt-2">
             Suivi des lives et contributions du public.
           </p>
         </div>
@@ -101,7 +101,7 @@ export function OperationsConsole({ signedIn }: { signedIn: boolean }) {
         )}
       </header>
       {error && (
-        <p role="alert" className="rounded-md border border-destructive p-4">
+        <p role="alert" className="border-destructive rounded-md border p-4">
           {error}
         </p>
       )}
@@ -202,7 +202,7 @@ function Console({
                 <p className="text-sm">
                   Référent actif : {live.emitterDisplayName}
                 </p>
-                <p className="text-sm text-muted-foreground">
+                <p className="text-muted-foreground text-sm">
                   Démarré le {date(live.startedAt)} · Fin maximale :{" "}
                   {date(live.expiresAt)}
                 </p>
@@ -280,7 +280,7 @@ function Console({
         </Section>
       </div>
       <Section title="Derniers événements">
-        <p className="text-sm text-muted-foreground">
+        <p className="text-muted-foreground text-sm">
           Les 50 événements les plus récents. Horaires affichés dans le fuseau
           de cet appareil.
         </p>
@@ -296,13 +296,14 @@ function Console({
                     ? "Avertissement vitesse"
                     : `Live arrêté${event.reason ? ` · ${reasonLabels[event.reason]}` : ""}`}
               </span>
-              <span className="block text-sm text-muted-foreground">
+              <span className="text-muted-foreground block text-sm">
                 {date(event.occurredAt)}
               </span>
             </li>
           ))}
         </ul>
       </Section>
+      {role === "admin" && <PrivateInbox disabled={disabled} run={run} />}
       <Administration
         canManageTeamRoles={role === "admin"}
         currentAccountId={currentAccountId}
@@ -346,7 +347,7 @@ function Administration({
   return (
     <>
       <Section title="Habilitations">
-        <p className="text-sm text-muted-foreground">
+        <p className="text-muted-foreground text-sm">
           Les référents doivent se connecter une première fois pour apparaître
           ici. Un référent est habilité pour chaque groupe séparément.
         </p>
@@ -609,7 +610,7 @@ function PolicyForm({
   }
   return (
     <Section title="Réglages du suivi">
-      <p className="text-sm text-muted-foreground">
+      <p className="text-muted-foreground text-sm">
         À calibrer sur le terrain. La fraîcheur d’affichage est commune ; chaque
         live conserve les seuils d’arrêt choisis à son démarrage.
       </p>
@@ -657,5 +658,71 @@ function PolicyForm({
         </Button>
       </form>
     </Section>
+  )
+}
+
+function PrivateInbox({ disabled, run }: { disabled: boolean; run: Run }) {
+  const requests = useQuery(api.contact.inbox, {})
+  return (
+    <div id="demandes">
+      <Section title="Demandes privées">
+        {!requests ? (
+          <p>Chargement…</p>
+        ) : requests.length === 0 ? (
+          <p>Aucune demande en attente.</p>
+        ) : (
+          <ul className="space-y-5">
+            {requests.map(({ id, createdAt, content, identity }) => (
+              <li
+                key={id}
+                className="space-y-3 border-t pt-4 [overflow-wrap:anywhere]"
+              >
+                <h3 className="font-semibold">
+                  {content.kind === "contact"
+                    ? "Message"
+                    : "Suppression de compte"}{" "}
+                  · {date(createdAt)}
+                </h3>
+                {content.kind === "contact" ? (
+                  <>
+                    <p>{content.email}</p>
+                    <p className="whitespace-pre-wrap">{content.message}</p>
+                  </>
+                ) : (
+                  <p>
+                    {identity
+                      ? "Compte à supprimer après vérification"
+                      : "Compte retiré"}{" "}
+                    · {identity ?? content.accountId}
+                    <br />
+                    Demande {id}
+                  </p>
+                )}
+                {(content.kind === "contact" || !identity) && (
+                  <Button
+                    variant="outline"
+                    disabled={disabled}
+                    onClick={() => {
+                      if (
+                        window.confirm(
+                          "As-tu terminé le traitement ? Le contenu de cette demande sera effacé.",
+                        )
+                      )
+                        void run(
+                          (client) =>
+                            client.mutation(api.contact.close, { id }),
+                          "Demande traitée et effacée.",
+                        )
+                    }}
+                  >
+                    Clôturer et effacer la demande
+                  </Button>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </Section>
+    </div>
   )
 }

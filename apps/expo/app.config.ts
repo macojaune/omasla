@@ -1,5 +1,26 @@
 import type { ConfigContext, ExpoConfig } from "expo/config"
 
+// EAS provides the profile on the worker, after loading the project's variables.
+const profile = process.env.EAS_BUILD_PROFILE
+if (profile === "preview" || profile === "beta") {
+  const clerkKey = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY?.match(
+    /^pk_test_([A-Za-z0-9+/_-]+=*)$/,
+  )
+  const clerkHost = Buffer.from(clerkKey?.[1] ?? "", "base64url").toString(
+    "utf8",
+  )
+  if (
+    process.env.EXPO_PUBLIC_API_URL !== "https://omasla-dev.marvinl.com" ||
+    process.env.EXPO_PUBLIC_CONVEX_URL !==
+      "https://lovable-rhinoceros-529.convex.cloud" ||
+    clerkHost !== "living-hare-1417.clerk.accounts.dev$"
+  ) {
+    throw new Error(
+      "Build interrompu. Vérifie les variables publiques API, Convex et Clerk d’Omasla DEV dans l’environnement EAS preview.",
+    )
+  }
+}
+
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: "Omasla",

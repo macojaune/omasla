@@ -1,24 +1,25 @@
-# Sorties pilotes et lancement public 2027
+# Bêta Omasla et sorties pilotes de la saison 2027
 
-## Calendrier proposé le 29 novembre 2026
+## Calendrier arrêté le 11 décembre 2026
 
-L'échéance produit est le 1er janvier sur les deux stores. Les créneaux ci-dessous sont proposés en heure de Guadeloupe. La capacité humaine, les sorties de groupes et les droits de soumission restent à confirmer. La base de départ est le commit [49ccc62](https://github.com/macojaune/omasla/commit/49ccc621e45528540a0c70f97c90998896458c05) sur `develop`. Le SHA de la candidate sera relevé au gel.
+**Au 31 décembre 2026, Marvin doit pouvoir installer Omasla depuis TestFlight et le test interne Google Play.** Cette cible remplace le calendrier proposé le 29 novembre et précise les décisions du 1er décembre dans [MAR-362](https://linear.app/marvinl/issue/MAR-362). La date de lancement public reste à décider. Toutes les dates sont en heure de Guadeloupe.
 
 | Fenêtre | Travail et condition de sortie |
 | --- | --- |
-| 30 novembre – 3 décembre | Confirmer les deux téléphones, leurs OS, un membre habilité, un modérateur et un créneau. Vérifier qui peut installer les builds internes et qui peut soumettre chaque app. |
-| 4–6 décembre | Première boucle en DEV. Installer le même commit sur les deux appareils, faire diffuser l’iPhone puis l’Android, vérifier depuis le téléphone opposé et consigner les mesures ci-dessous. |
-| 7–11 décembre | Bêta sur une sortie confirmée. Rejouer le parcours en réseau dégradé et la modération. Reproduire chaque incident sur le build identifié avant de changer un seuil. |
-| 12–14 décembre | Gel proposé après réussite des deux sens de diffusion et correction des défauts bloquants. Figer le SHA, les builds, les paramètres testés et les dossiers de confidentialité. Sinon, différer le gel et réévaluer la date publique. |
-| 15–17 décembre | Fenêtre proposée pour les soumissions après validation humaine du pilote, confirmation des accès et autorisation de livraison. Consigner séparément l’état de chaque store. |
-| 18–28 décembre | Marge réservée aux retours de revue, aux corrections et à une nouvelle soumission si nécessaire. Le délai de revue reste externe. |
-| 29–31 décembre | Décision de lancement avec les responsables nommés. Vérifier une installation depuis chaque store et le parcours sur le service public après autorisation. Si une plateforme manque, signaler l’écart à l’objectif des deux stores. |
+| Jusqu’au 20 décembre | Sur simulateur, vérifier la carte, l’annuaire, la fiche avec et sans position, la connexion, la déclaration et les commandes de diffusion. Noter le commit de `develop`, les essais simulés et les écarts. Obtenir l’accord de Marvin sur cette version avant la passe physique. |
+| Dès le 21 décembre | Installer le même commit sur l’iPhone et l’Android de Marvin. Vérifier démarrage, réseau DEV, refus GPS, autorisation « Une seule fois », diffusion écran verrouillé et arrêt dans les deux sens. Relever les modèles, versions d’OS et builds dans [MAR-418](https://linear.app/marvinl/issue/MAR-418). Filmer la démonstration Android. |
+| Du 21 au 31 décembre | Après contrôle physique et accord de Marvin pour le dépôt, envoyer les builds de bêta. Relever séparément pour chaque store le numéro, la réception, la disponibilité aux testeurs et l’installation. Vérifier l’ouverture et le catalogue DEV depuis chaque installation. Un brouillon ou un traitement en attente laisse la cible incomplète. |
+| Du 1er au 3 janvier 2027 | Marge de correction. Reproduire les incidents sur le binaire concerné, corriger sur `develop`, puis contrôler le nouveau build sur la piste concernée. Signaler tout retard par plateforme. |
+| Premiers dimanches de janvier, les 3 et 10 | Pilote avec un ou deux groupes volontaires. Confirmer les sorties, les membres habilités et la permanence. Vérifier avant le départ que les participants peuvent installer la bêta, notamment les testeurs TestFlight externes. Remplir la grille terrain dans les deux sens. |
+| 17 janvier | Geler le cœur de l’app. Noter le SHA, les deux builds, les réglages mesurés et les écarts ouverts. Marvin décide des corrections encore admissibles selon les incidents du pilote. |
 
-**Capacité et accès connus.** Le projet Expo configuré est `@marvinldotcom/omasla-app`, application `com.marvinl.omasla` sur les deux OS. Le profil interne `preview` cible les appareils physiques. Le profil iOS `simulator` sert aux essais sur Mac. Le 29 novembre, T3 liste le simulateur O Mas La iPhone 17 et aucun Android. Aucun téléphone physique, binôme, créneau ni droit App Store Connect/Play Console n’a été confirmé pour ce pilote. Le test iOS du break et du retour en marche figure dans [MAR-466](https://linear.app/marvinl/issue/MAR-466).
+**Responsabilités.** Marvin tient l’annuaire, reste administrateur principal et décide des dépôts pour MarvinL.com. Il confirme les comptes Apple et Google, les rôles, les signatures et les disponibilités de ses téléphones. Il nomme les autres personnes chargées des habilitations et de la permanence. Les participants et créneaux restent à confirmer.
+
+Le [guide des builds](../apps/expo/docs/beta-stores.md) distingue l’installation directe sur téléphone et les deux pistes de test. Vérifier les conditions d’accès des pilotes dans le [dossier stores](dossier-stores-2027.md). Si une plateforme reste bloquée, poursuivre les contrôles possibles sur l’autre et signaler précisément la pièce manquante à Marvin.
 
 ## Préparer une sortie
 
-Dans [MAR-355](https://linear.app/marvinl/issue/MAR-355), consigner le groupe volontaire, son accord, le contact joignable par la permanence, le créneau et sa confirmation. Conserver les coordonnées personnelles dans le canal privé convenu. La présence d’un groupe dans l’annuaire ne vaut pas accord pour une sortie. Nommer la personne qui maintient l’annuaire et celle qui peut accorder l’habilitation du groupe.
+Dans [MAR-355](https://linear.app/marvinl/issue/MAR-355), consigner le groupe volontaire, son accord, le contact joignable par la permanence, le créneau et sa confirmation. Conserver les coordonnées personnelles dans le canal privé convenu. La présence d’un groupe dans l’annuaire ne vaut pas accord pour une sortie. Marvin vérifie dans la console que chaque compte de diffusion est habilité pour le bon groupe.
 
 Pour [MAR-361](https://linear.app/marvinl/issue/MAR-361), remplir une ligne par sens avec les **mesures observées**. Joindre la référence du build interne pour chaque OS, le SHA, l’environnement, les réglages actifs de la session et la version du système. Étiqueter toute simulation.
 
@@ -28,22 +29,28 @@ Pour [MAR-361](https://linear.app/marvinl/issue/MAR-361), remplir une ligne par 
 | Android → iPhone | À confirmer | | | | |
 
 1. Sur le spectateur anonyme, ouvrir carte, annuaire et fiche avant toute autorisation GPS. Vérifier le cas d’un groupe sans point. Sur l’autre téléphone, se connecter avec le membre habilité et démarrer le suivi en DEV.
-2. Relever l’heure du premier point et celle de son affichage. Marcher écran verrouillé, puis rouvrir. Déclarer un break à l’arrêt, contrôler la fiche sur le spectateur, puis parcourir plus de 150 m et vérifier le retour en marche. Tester la pause et sa fin manuelle.
-3. Couper temporairement le réseau de l’émetteur. Observer le vieillissement du point sur le spectateur et sa disparition au seuil indiqué. Sur un spectateur hors ligne, vérifier que la déclaration est bloquée et qu’aucun envoi ne part à la reconnexion.
-4. Faire une passation entre deux membres habilités et vérifier que seul le nouveau téléphone alimente la session. Révoquer ou arrêter depuis la permanence, reconnecter l’ancien appareil et vérifier que les points tardifs sont refusés.
+2. Relever l’heure du premier point et celle de son affichage. Marcher écran verrouillé, puis rouvrir. Déclarer un break à l’arrêt, contrôler la fiche sur le spectateur, puis parcourir plus de 150 m et vérifier le retour en marche comme dans [MAR-466](https://linear.app/marvinl/issue/MAR-466). Tester la pause et sa fin manuelle.
+3. Couper temporairement le réseau de l’émetteur. Contrôler les réglages actifs. Avec les valeurs retenues, le repère pâlit à 5 minutes et disparaît à 20 minutes, en direct comme hors direct. Vérifier que la fiche conserve l’heure du dernier point. Sur un spectateur hors ligne, vérifier que la déclaration est bloquée et qu’aucun envoi ne part à la reconnexion.
+4. Arrêter depuis l’app puis vérifier la fin du direct côté spectateur. Sur des sessions distinctes, arrêter depuis la permanence puis tester le retrait de l’habilitation. Reconnecter l’ancien appareil et vérifier que les points tardifs sont refusés.
 5. Avec des paramètres de test consignés en DEV, exercer durée, rayon et vitesse avec avertissement. Vérifier la raison affichée et le sort d’une observation hors live avant et après l’arrêt. Remettre les réglages DEV à leur valeur initiale, arrêter les sessions d’essai et consigner les résultats pour chaque sens.
+
+**Émetteurs.** La version examinée le 11 décembre permet encore de passer le relais à un autre membre. Si la commande existe dans le build testé, vérifier qu’après acceptation seul le nouveau téléphone alimente le direct. La cible de [MAR-411](https://linear.app/marvinl/issue/MAR-411) supprime la passation. La diffusion simultanée par plusieurs membres sera vérifiée ultérieurement, une fois disponible.
 
 ## Pendant la permanence
 
-Dans [la console DEV](https://dev-omasla.marvinl.com/admin), utiliser le compte de permanence habilité. Vérifier le domaine, le groupe, l’heure et l’identifiant de la session avant toute intervention.
+Dans [la console DEV](https://omasla-dev.marvinl.com/admin), utiliser le compte de permanence habilité. Vérifier le domaine, le groupe, l’heure et l’identifiant de la session avant toute intervention.
 
 | Situation | Intervention et vérification |
 | --- | --- |
 | Position ancienne ou réseau perdu | Comparer l’âge du dernier point aux réglages de fraîcheur. Vérifier si le live reste ouvert. Un spectateur peut voir disparaître le repère alors que les déclarations restent bloquées. |
 | Arrêt demandé | Sélectionner le live du bon groupe, choisir **Arrêter le live** et confirmer. Vérifier la fin dans **Derniers événements**, puis le refus d’un point tardif. En l’absence de réseau sur l’émetteur, vérifier l’arrêt du capteur au retour de la connexion. |
 | Observation publique erronée | Dans **Observations du public**, identifier le groupe et l’heure, choisir **Retirer l’observation** et vérifier le retrait sur la fiche publique. |
-| Relais ou retrait d’accès | Pour un relais voulu, suivre la passation depuis l’app et vérifier le changement d’émetteur. Pour une habilitation à retirer, utiliser **Habilitations** et confirmer le compte et le groupe. Vérifier l’arrêt du live concerné et le refus d’un nouveau démarrage. |
+| Retrait d’accès | Utiliser **Habilitations** et confirmer le compte et le groupe. Vérifier l’arrêt du live concerné et le refus d’un nouveau démarrage. |
 | Arrêt automatique inattendu | Lire la raison dans **Derniers événements**. Relever les paramètres appliqués à la session, la chronologie des points et avertissements. Les modifications des seuils d’arrêt dans **Réglages du suivi** concernent les prochains lives. |
 | Incident de version | Consigner environnement, SHA, build, OS, heure et action reproductible. Rouvrir le dernier build interne éprouvé contre DEV pour comparer. Suspendre l’élargissement du pilote si l’erreur touche le refus de droits, le GPS ou l’arrêt. Une restauration serveur ou de données exige un point de retour identifié et une décision du responsable. |
 
-Pour chaque sortie, inscrire dans [MAR-363](https://linear.app/marvinl/issue/MAR-363) le nom de la permanence, le créneau, le canal de support et la personne qui décide de suspendre ou de reprendre. Après la sortie, joindre les mesures, interventions et défauts au bilan, avec un responsable pour la reprise. La décision de gel dans [MAR-362](https://linear.app/marvinl/issue/MAR-362) dépend des résultats terrain, des dossiers stores et de la capacité de correction confirmée.
+Pour chaque sortie, inscrire dans [MAR-363](https://linear.app/marvinl/issue/MAR-363) le nom de la permanence, le créneau, le canal de support et la personne qui décide de suspendre ou de reprendre. Après la sortie, joindre les mesures, interventions et défauts au bilan, avec un responsable pour la reprise. Marvin arbitre la reprise après tout incident touchant les droits, le GPS ou l’arrêt du suivi.
+
+## Après le gel
+
+Conserver la version de référence et rejouer les parcours touchés avant toute correction. Les nouveautés de saison suivent leur propre validation. L’ouverture au public exige une décision distincte de Marvin après bilan du pilote, correction des blocages, validation des données et des accès, et préparation des versions reliées aux services de production. Vérifier ensuite une installation publique et les parcours réels sur chaque plateforme.

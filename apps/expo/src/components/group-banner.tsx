@@ -71,6 +71,7 @@ export default function GroupBanner({
   selected,
   compact = false,
   state,
+  faded,
   age,
   label,
   onPress,
@@ -79,6 +80,7 @@ export default function GroupBanner({
   selected: boolean
   compact?: boolean
   state: GroupBannerState
+  faded: boolean
   age: string
   label: string
   onPress?: () => void
@@ -89,7 +91,6 @@ export default function GroupBanner({
   const isCompact = compact && !selected
   // Still broadcasting during a break or a pause.
   const live = state === "live" || state === "break" || state === "pause"
-  const halted = state === "break" || state === "pause"
   return (
     <Pressable
       collapsable={false}
@@ -97,7 +98,7 @@ export default function GroupBanner({
       accessible={Boolean(onPress)}
       accessibilityRole="button"
       accessibilityState={{ selected }}
-      accessibilityLabel={`${group.title}. ${label}.${halted ? "" : ` ${age}.`} Voir le groupe`}
+      accessibilityLabel={label}
       onPress={(event) => {
         event.stopPropagation()
         onPress?.()
@@ -107,9 +108,7 @@ export default function GroupBanner({
         {
           width: groupBannerWidth(selected, compact),
           height: groupBannerHeight(selected, compact),
-          opacity:
-            (state === "aging" && !selected ? AGING_OPACITY : 1) *
-            (pressed ? 0.78 : 1),
+          opacity: (faded ? AGING_OPACITY : 1) * (pressed ? 0.78 : 1),
         },
       ]}
     >

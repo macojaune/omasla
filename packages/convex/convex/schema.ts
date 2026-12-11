@@ -117,6 +117,19 @@ export default defineSchema({
     displayName: v.optional(v.string()),
     role: roleValidator,
   }).index("by_identity", ["tokenIdentifier"]),
+  contactRequests: defineTable({
+    content: v.union(
+      v.object({
+        kind: v.literal("contact"),
+        email: v.string(),
+        message: v.string(),
+      }),
+      v.object({ kind: v.literal("deletion"), accountId: v.id("accounts") }),
+    ),
+  })
+    .index("by_kind", ["content.kind"])
+    .index("by_account", ["content.accountId"])
+    .index("by_email", ["content.email"]),
   authSessions: defineTable({
     sid: v.string(),
     subject: v.string(),
