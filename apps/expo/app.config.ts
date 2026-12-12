@@ -42,6 +42,12 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   android: {
     package: "com.marvinl.omasla",
+    // The app only needs its private storage and never draws over other apps.
+    blockedPermissions: [
+      "android.permission.READ_EXTERNAL_STORAGE",
+      "android.permission.WRITE_EXTERNAL_STORAGE",
+      "android.permission.SYSTEM_ALERT_WINDOW",
+    ],
     ...(process.env.GOOGLE_SERVICES_JSON
       ? { googleServicesFile: process.env.GOOGLE_SERVICES_JSON }
       : {}),
