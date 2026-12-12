@@ -1,3 +1,4 @@
+import { paginationOptsValidator } from "convex/server"
 import { v } from "convex/values"
 
 import type { MutationCtx } from "./_generated/server"
@@ -80,9 +81,10 @@ export const send = mutation({
 })
 
 export const requestDeletion = mutation({
-  args: { confirmed: v.literal(true) },
-  handler: async (ctx) => {
+  args: { confirmed: v.literal(true), expectedSubject: v.string() },
+  handler: async (ctx, { expectedSubject }) => {
     const { account } = await ensureAccount(ctx)
+    if (account.subject !== expectedSubject) return fail("ACCOUNT_CHANGED")
     const previous = await ctx.db
       .query("contactRequests")
       .withIndex("by_account", (q) => q.eq("content.accountId", account._id))
@@ -110,12 +112,15 @@ export const deletionPending = query({
 })
 
 export const inbox = query({
-  args: {},
-  handler: async (ctx) => {
+  args: { paginationOpts: paginationOptsValidator },
+  handler: async (ctx, { paginationOpts }) => {
     await requireAdmin(ctx)
-    const requests = await ctx.db.query("contactRequests").order("asc").take(50)
-    return Promise.all(
-      requests.map(async ({ _id, _creationTime, content }) => ({
+    const requests = await ctx.db
+      .query("contactRequests")
+      .order("asc")
+      .paginate(paginationOpts)
+    const page = await Promise.all(
+      requests.page.map(async ({ _id, _creationTime, content }) => ({
         id: _id,
         createdAt: _creationTime,
         content,
@@ -125,6 +130,7 @@ export const inbox = query({
             : null,
       })),
     )
+    return { ...requests, page }
   },
 })
 

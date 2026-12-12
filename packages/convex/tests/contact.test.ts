@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import { api, internal } from "../convex/_generated/api"
 import schema from "../convex/schema"
 
+const firstPage = { paginationOpts: { numItems: 50, cursor: null } }
 const modules = import.meta.glob("../convex/**/!(*.test|auth.config)*.ts")
 const claims = (name: string, hex: string) => ({
   subject: name,
@@ -12,6 +13,7 @@ const claims = (name: string, hex: string) => ({
   sid: hex.repeat(64),
   sessionExpiresAt: Date.now() + 60_000,
 })
+const deletion = { confirmed: true, expectedSubject: "User" } as const
 const sample = { email: "contact@example.invalid", message: "Demande fictive" }
 
 async function setup() {
@@ -40,14 +42,14 @@ describe("Demandes privées", () => {
       email: " CONTACT@example.invalid ",
     })
     await t.mutation(api.contact.send, sample)
-    const requests = await admin.query(api.contact.inbox, {})
+    const requests = (await admin.query(api.contact.inbox, firstPage)).page
     expect(requests).toHaveLength(1)
     expect(requests[0]?.content).toEqual({ kind: "contact", ...sample })
     const request = requests[0]
     if (!request) throw new Error("Missing message")
     await user.mutation(api.accounts.ensure, {})
     for (const actor of [t, mod, user]) {
-      await expect(actor.query(api.contact.inbox, {})).rejects.toThrow(
+      await expect(actor.query(api.contact.inbox, firstPage)).rejects.toThrow(
         /AUTH_REQUIRED|FORBIDDEN/,
       )
       await expect(
@@ -55,7 +57,52 @@ describe("Demandes privées", () => {
       ).rejects.toThrow(/AUTH_REQUIRED|FORBIDDEN/)
     }
     await admin.mutation(api.contact.close, { id: request.id })
-    expect(await admin.query(api.contact.inbox, {})).toEqual([])
+    expect((await admin.query(api.contact.inbox, firstPage)).page).toEqual([])
+  })
+  it("réserve la page suivante à l’administrateur, même avec un curseur valide", async () => {
+    const { t, admin, user, mod } = await setup()
+    const ids = await t.run(async (ctx) => {
+      const rows = []
+      for (let i = 0; i < 50; i++)
+        rows.push(
+          await ctx.db.insert("contactRequests", {
+            content: {
+              kind: "contact",
+              ...sample,
+              message: `Demande fictive ${i}`,
+            },
+          }),
+        )
+      return rows
+    })
+    await user.mutation(api.contact.requestDeletion, deletion)
+    const first = await admin.query(api.contact.inbox, firstPage)
+    expect(first.page.map(({ id }) => id)).toEqual(ids)
+    expect(first.isDone).toBe(false)
+    const nextPage = {
+      paginationOpts: { numItems: 50, cursor: first.continueCursor },
+    }
+    for (const actor of [t, mod, user])
+      await expect(actor.query(api.contact.inbox, nextPage)).rejects.toThrow(
+        /AUTH_REQUIRED|FORBIDDEN/,
+      )
+    const next = await admin.query(api.contact.inbox, nextPage)
+    expect(next.isDone).toBe(true)
+    expect(next.page).toMatchObject([
+      { content: { kind: "deletion" }, identity: "User" },
+    ])
+  })
+  it("refuse une confirmation pour une autre identité avant de créer le compte", async () => {
+    const { user, admin } = await setup()
+    expect(await user.query(api.accounts.me, {})).toBeNull()
+    await expect(
+      user.mutation(api.contact.requestDeletion, {
+        confirmed: true,
+        expectedSubject: "Other",
+      }),
+    ).rejects.toThrow("ACCOUNT_CHANGED")
+    expect(await user.query(api.accounts.me, {})).toBeNull()
+    expect((await admin.query(api.contact.inbox, firstPage)).page).toEqual([])
   })
   it("refuse les messages invalides et limite les envois même sans compte", async () => {
     const { t } = await setup()
@@ -88,20 +135,20 @@ describe("Demandes privées", () => {
       "CONTACT_THROTTLED",
     )
     await expect(
-      user.mutation(api.contact.requestDeletion, { confirmed: true }),
+      user.mutation(api.contact.requestDeletion, deletion),
     ).resolves.toEqual({ received: true })
   })
   it("isole la demande du titulaire et empêche la clôture avant effacement", async () => {
     const { t, user, admin, mod } = await setup()
     await expect(
-      t.mutation(api.contact.requestDeletion, { confirmed: true }),
+      t.mutation(api.contact.requestDeletion, deletion),
     ).rejects.toThrow("AUTH_REQUIRED")
     expect(await user.query(api.contact.deletionPending, {})).toBe(false)
-    await user.mutation(api.contact.requestDeletion, { confirmed: true })
-    await user.mutation(api.contact.requestDeletion, { confirmed: true })
+    await user.mutation(api.contact.requestDeletion, deletion)
+    await user.mutation(api.contact.requestDeletion, deletion)
     expect(await user.query(api.contact.deletionPending, {})).toBe(true)
     expect(await mod.query(api.contact.deletionPending, {})).toBe(false)
-    const requests = await admin.query(api.contact.inbox, {})
+    const requests = (await admin.query(api.contact.inbox, firstPage)).page
     expect(requests).toHaveLength(1)
     const entry = requests[0]
     if (!entry || entry.content.kind !== "deletion")
@@ -115,7 +162,7 @@ describe("Demandes privées", () => {
     ).rejects.toThrow("ACCOUNT_STILL_PRESENT")
     await user.mutation(api.authSessions.revokeCurrentSession, {})
     await expect(
-      user.mutation(api.contact.requestDeletion, { confirmed: true }),
+      user.mutation(api.contact.requestDeletion, deletion),
     ).rejects.toThrow("AUTH_REVOKED")
   })
   it("le courriel est un avis sans contenu privé, même quand le fournisseur est en erreur", async () => {
@@ -136,6 +183,8 @@ describe("Demandes privées", () => {
     expect(body).toContain("https://om.test/admin#demandes")
     expect(body).not.toContain(sample.email)
     expect(body).not.toContain(sample.message)
-    expect(await admin.query(api.contact.inbox, {})).toHaveLength(1)
+    expect((await admin.query(api.contact.inbox, firstPage)).page).toHaveLength(
+      1,
+    )
   })
 })

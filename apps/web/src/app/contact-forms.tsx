@@ -103,7 +103,10 @@ export function ContactForm() {
 export function DeletionForm() {
   const { status, accessToken } = useBrowserAuth()
   const { isAuthenticated } = useConvexAuth()
-  const account = useQuery(api.accounts.me, isAuthenticated ? {} : "skip")
+  const subject = useQuery(
+    api.accounts.currentSubject,
+    isAuthenticated ? {} : "skip",
+  )
   const pending = useQuery(
     api.contact.deletionPending,
     isAuthenticated ? {} : "skip",
@@ -112,8 +115,7 @@ export function DeletionForm() {
   const [error, setError] = useState("")
   async function confirm(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (busy || !isAuthenticated || pending !== false || account === undefined)
-      return
+    if (busy || !isAuthenticated || pending !== false || !subject) return
     setBusy(true)
     setError("")
     try {
@@ -121,9 +123,10 @@ export function DeletionForm() {
       if (!token) throw new Error("AUTH_REQUIRED")
       const client = new ConvexHttpClient(env.NEXT_PUBLIC_CONVEX_URL)
       client.setAuth(token)
-      const current = await client.query(api.accounts.me, {})
-      if (current?.id !== account?.id) throw new Error("ACCOUNT_CHANGED")
-      await client.mutation(api.contact.requestDeletion, { confirmed: true })
+      await client.mutation(api.contact.requestDeletion, {
+        confirmed: true,
+        expectedSubject: subject,
+      })
     } catch {
       setError(
         "Demande non confirmée. Vérifie ta connexion et ton compte, puis réessaie.",
@@ -140,7 +143,7 @@ export function DeletionForm() {
         </a>
       </Button>
     )
-  if (!isAuthenticated || pending === undefined || account === undefined)
+  if (!isAuthenticated || pending === undefined || !subject)
     return (
       <p role="status" className="mt-6">
         Vérification de ta connexion…
@@ -149,13 +152,13 @@ export function DeletionForm() {
   if (pending)
     return (
       <p role="status" className="mt-6 font-semibold">
-        Demande reçue. Ton compte reste actif jusqu’à sa suppression par
-        MarvinL.com.
+        Demande reçue. MarvinL.com supprimera ton compte et te le confirmera
+        sous 7 jours. Ton compte reste actif jusque-là.
       </p>
     )
   return (
     <form
-      key={account?.id ?? "new"}
+      key={subject}
       className="mt-8 space-y-5"
       onSubmit={(event) => void confirm(event)}
     >

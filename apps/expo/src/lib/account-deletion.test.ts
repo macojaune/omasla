@@ -29,9 +29,9 @@ function confirm() {
 
 describe("account deletion request", () => {
   it("explains manual processing and retention before an explicit confirmation", async () => {
-    const receipt = requestAccountDeletion(() => true)
+    const receipt = requestAccountDeletion("clerk:user_test", () => true)
     expect(alert.mock.calls[0]?.[1]).toMatch(
-      /manuellement.*actif.*sans lien avec ton compte/,
+      /manuellement.*confirmera sous 7 jours.*actif.*sans lien avec ton compte/,
     )
     expect(connect).not.toHaveBeenCalled()
     confirm()
@@ -39,16 +39,17 @@ describe("account deletion request", () => {
     expect(mutation).toHaveBeenCalledOnce()
     expect(mutation).toHaveBeenCalledWith(api.contact.requestDeletion, {
       confirmed: true,
+      expectedSubject: "clerk:user_test",
     })
   })
 
   it("does not submit after cancellation or dismissal", async () => {
-    const cancelled = requestAccountDeletion(() => true)
+    const cancelled = requestAccountDeletion("clerk:user_test", () => true)
     alert.mock.calls[0]?.[2]
       ?.find((button) => button.style === "cancel")
       ?.onPress?.()
     await expect(cancelled).resolves.toBe(false)
-    const dismissed = requestAccountDeletion(() => true)
+    const dismissed = requestAccountDeletion("clerk:user_test", () => true)
     alert.mock.calls[1]?.[3]?.onDismiss?.()
     await expect(dismissed).resolves.toBe(false)
     expect(connect).not.toHaveBeenCalled()
@@ -56,7 +57,7 @@ describe("account deletion request", () => {
   })
 
   it("does not reuse consent after the signed-in user changed", async () => {
-    const receipt = requestAccountDeletion(() => false)
+    const receipt = requestAccountDeletion("clerk:user_test", () => false)
     confirm()
     await expect(receipt).resolves.toBe(false)
     expect(connect).not.toHaveBeenCalled()
@@ -64,7 +65,7 @@ describe("account deletion request", () => {
 
   it("also checks the identity after the token exchange", async () => {
     const current = vi.fn().mockReturnValueOnce(true).mockReturnValue(false)
-    const receipt = requestAccountDeletion(current)
+    const receipt = requestAccountDeletion("clerk:user_test", current)
     confirm()
     await expect(receipt).resolves.toBe(false)
     expect(connect).toHaveBeenCalledOnce()
@@ -73,14 +74,14 @@ describe("account deletion request", () => {
 
   it("does not claim a request was received without a server receipt", async () => {
     mutation.mockResolvedValue({ received: false })
-    const receipt = requestAccountDeletion(() => true)
+    const receipt = requestAccountDeletion("clerk:user_test", () => true)
     confirm()
     await expect(receipt).rejects.toThrow("Missing deletion request receipt")
   })
 
   it("never acknowledges a failed request", async () => {
     mutation.mockRejectedValue(new Error("network"))
-    const receipt = requestAccountDeletion(() => true)
+    const receipt = requestAccountDeletion("clerk:user_test", () => true)
     confirm()
     await expect(receipt).rejects.toThrow("network")
   })
