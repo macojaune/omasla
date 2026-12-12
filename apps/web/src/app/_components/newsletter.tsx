@@ -66,7 +66,7 @@ export function Newsletter() {
             <input
               id="newsletter-email"
               name="email"
-              placeholder="Ton adresse e-mail"
+              placeholder="Ton e-mail"
               type="email"
               autoComplete="email"
               required
