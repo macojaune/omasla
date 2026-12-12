@@ -103,7 +103,7 @@
 .mas-nav nav a:hover {
   color: var(--purple);
 }
-.mas-site .mas-footer a:hover {
+.mas-footer nav a:hover {
   text-decoration: underline;
 }
 .mas-menu {
@@ -142,9 +142,19 @@
 .mas-site .mas-link:focus-visible {
   outline-color: var(--ink);
 }
-.mas-site .mas-inline:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.32em;
+.mas-site a.mas-inline,
+.mas-beta a,
+.mas-privacy a,
+.mas-stage a,
+.mas-photo a,
+.mas-signature a {
+  text-decoration: underline 0.1em;
+  text-underline-offset: 0.28em;
+}
+.mas-site a.mas-inline:hover,
+.mas-photo a:hover,
+.mas-signature a:hover {
+  text-decoration-thickness: 0.17em;
 }
 .mas-cover {
   display: grid;
@@ -466,6 +476,10 @@
   border-radius: 50%;
   background: var(--sun);
 }
+.mas-beta a {
+  color: var(--sun);
+  font-weight: 800;
+}
 .mas-stage {
   display: grid;
   grid-template-columns: 1fr;
@@ -492,6 +506,11 @@
   letter-spacing: 0.01em;
   margin-top: 36px;
   color: white;
+  text-align: center;
+}
+.mas-stage a {
+  display: block;
+  padding: 5px;
 }
 .mas-directory,
 .mas-help {
@@ -567,10 +586,17 @@
 .mas-index a:hover span {
   transform: rotate(0) scale(1.07);
 }
-.mas-index a svg {
-  margin-left: auto;
+.mas-index strong {
+  font-weight: inherit;
+  text-decoration: underline 0.08em;
+  text-decoration-color: var(--lilac);
+  text-underline-offset: 0.22em;
+}
+.mas-index a:hover strong {
+  text-decoration-color: currentColor;
 }
 .mas-index small {
+  margin-left: auto;
   font:
     750 14px/1.2 "DM Sans",
     sans-serif;
@@ -666,8 +692,6 @@
 .mas-options :is(li, a) {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
   overflow-wrap: anywhere;
   cursor: pointer;
   border-radius: 13px;
@@ -703,13 +727,30 @@
 .mas-photo {
   position: relative;
   align-self: stretch;
+  display: flex;
+  align-items: flex-end;
 }
 .mas-photo img {
   position: absolute;
+  inset: 0;
   height: 100%;
   width: 100%;
   object-fit: cover;
-  object-position: 62% 55%;
+  object-position: 86% 48%;
+}
+.mas-photo figcaption {
+  position: relative;
+  width: 100%;
+  padding: 48px clamp(20px, 2.4vw, 42px) 12px;
+  background: linear-gradient(transparent, #100c19de);
+  color: var(--paper);
+}
+.mas-photo a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 13px;
+  font-weight: 700;
 }
 .mas-sharing {
   padding: clamp(60px, 6.8vw, 130px) var(--edge) clamp(60px, 6.8vw, 130px)
@@ -791,6 +832,101 @@
   font-size: clamp(16px, 1.2vw, 20px);
   padding-bottom: 1.5em;
 }
+.mas-newsletter,
+.mas-confirmation:target {
+  padding: clamp(52px, 6vw, 94px) var(--edge);
+  color: var(--paper);
+  background: var(--purple);
+}
+.mas-newsletter {
+  display: grid;
+  grid-template-columns: 44% 50%;
+  justify-content: space-between;
+  align-items: center;
+}
+.mas-newsletter .mas-kicker,
+.mas-site .mas-newsletter em,
+.mas-site .mas-confirmation em {
+  color: var(--sun);
+}
+.mas-newsletter h2,
+.mas-confirmation h2 {
+  font-size: clamp(42px, 4.65vw, 76px);
+  margin: 0.24em 0 0.62em;
+}
+.mas-newsletter h3 {
+  font-size: clamp(24px, 2vw, 34px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  margin-bottom: 0.3em;
+}
+.mas-newsletter > div p,
+.mas-confirmation p {
+  font-size: clamp(17px, 1.35vw, 22px);
+  max-width: 32em;
+}
+.mas-subscribe {
+  display: flex;
+  border-radius: 40px;
+  padding: 6px;
+  color: var(--ink);
+  background: var(--paper);
+}
+.mas-subscribe input {
+  flex: 1;
+  min-width: 0;
+  padding: 0 16px;
+  border-radius: 32px;
+  font-size: 17px;
+}
+.mas-subscribe button {
+  border-radius: 32px;
+  min-height: 48px;
+  padding: 0 24px;
+  font-weight: 850;
+  background: var(--sun);
+}
+.mas-subscribe button:hover {
+  background: #ffe477;
+}
+.mas-site .mas-subscribe :is(button, input):focus-visible {
+  outline-offset: -2px;
+  outline-color: var(--ink);
+}
+.mas-consent {
+  display: flex;
+  gap: 10px;
+  padding: 16px 0 6px;
+  cursor: pointer;
+  font-size: 15px;
+}
+.mas-consent input {
+  margin-top: 2px;
+  flex: none;
+  width: 19px;
+  height: 19px;
+  accent-color: var(--sun);
+}
+.mas-privacy {
+  font-size: 14px;
+  color: #f2eaff;
+  padding-left: 29px;
+}
+.mas-newsletter [role="alert"] {
+  margin-top: 12px;
+  color: var(--sun);
+  font-weight: 700;
+}
+.mas-confirmation {
+  text-align: center;
+}
+.mas-confirmation p {
+  margin-inline: auto;
+}
+.mas-confirmation:not(:target),
+.mas-confirmation:target + .mas-newsletter {
+  display: none;
+}
 .mas-partner {
   display: flex;
   align-items: center;
@@ -812,7 +948,7 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 32px;
-  padding: 64px var(--edge) 34px;
+  padding: 36px var(--edge);
   background: var(--ink);
   color: var(--paper);
 }
@@ -821,29 +957,24 @@
   flex-wrap: wrap;
   column-gap: clamp(20px, 2.5vw, 46px);
 }
-.mas-colophon {
+.mas-signature {
   width: 100%;
-  border-top: 1px solid #faf6ea36;
-  padding-top: 20px;
-  color: #d5cfd7;
-  display: flex;
-  flex-wrap: wrap;
+  padding-bottom: 32px;
+  border-bottom: 1px solid #faf6ea36;
+  text-align: center;
+  font-size: clamp(15px, 1.3vw, 19px);
+  font-weight: 600;
+}
+.mas-signature a {
+  color: var(--sun);
+}
+.mas-map-theme {
+  display: inline-flex;
   align-items: center;
-  gap: 6px 26px;
+  color: #d5cfd7;
   font-size: 14px;
 }
-.mas-colophon a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  text-decoration: underline;
-}
-.mas-colophon label {
-  margin-left: auto;
-  display: inline-flex;
-  align-items: center;
-}
-.mas-colophon select {
+.mas-map-theme select {
   min-height: 44px;
   background: var(--ink);
   color: var(--paper);
@@ -966,12 +1097,19 @@
   .mas-help h2 {
     font-size: 6vw;
   }
-  .mas-footer {
-    padding-top: 48px;
-    gap: 24px;
+}
+@media (min-width: 721px) and (max-width: 1160px) {
+  .mas-footer nav {
+    order: 1;
+    width: 100%;
+    justify-content: space-between;
   }
 }
 @media (max-width: 850px) {
+  .mas-newsletter {
+    grid-template-columns: 1fr;
+    gap: 26px;
+  }
   .mas-nav {
     gap: 12px;
   }
@@ -1021,9 +1159,6 @@
   }
   .mas-stage > small {
     font-size: 12px;
-  }
-  .mas-colophon label {
-    margin-left: 0;
   }
   .mas-sharing {
     padding-left: 34px;
@@ -1208,7 +1343,7 @@
     width: 19px;
   }
   .mas-photo {
-    aspect-ratio: 1.25;
+    aspect-ratio: 1;
   }
   .mas-sharing {
     padding: 48px var(--edge);
@@ -1235,6 +1370,11 @@
   .mas-footer {
     flex-direction: column;
     align-items: flex-start;
+    gap: 24px;
+    padding-block: 28px;
+  }
+  .mas-signature {
+    padding-bottom: 24px;
   }
   .mas-footer nav {
     display: grid;
@@ -1244,18 +1384,19 @@
   .mas-footer nav a {
     font-size: 14px;
   }
-  .mas-colophon {
-    display: grid;
-    gap: 0;
-  }
-  .mas-colophon :is(a, label) {
-    min-height: 36px;
-  }
   .mas-article h1 {
     font-size: clamp(37px, 9vw, 54px);
   }
 }
 @media (max-width: 410px) {
+  .mas-subscribe button {
+    padding: 0 14px;
+    font-size: 14px;
+  }
+  .mas-subscribe input {
+    padding: 0 10px;
+    font-size: 16px;
+  }
   .mas-actions {
     gap: 12px;
   }

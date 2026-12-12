@@ -1,5 +1,5 @@
 import { useRef, useState } from "react"
-import { ArrowRight, ArrowUpRight, Search } from "lucide-react"
+import { Map, Search } from "lucide-react"
 
 import type { PublicGroup } from "@omasla/convex"
 
@@ -100,7 +100,7 @@ export function GroupFinder({ groups }: { groups?: DirectoryEntry[] }) {
               : "Voir la carte"
           }
         >
-          <ArrowRight size={25} aria-hidden="true" />
+          <Map size={21} aria-hidden="true" />
         </button>
       </div>
       <div className="mas-options" hidden={!open}>
@@ -131,14 +131,10 @@ export function GroupFinder({ groups }: { groups?: DirectoryEntry[] }) {
               onClick={() => window.location.assign(groupHref(group))}
             >
               {group.title}
-              <ArrowUpRight size={18} aria-hidden="true" />
             </li>
           ))}
         </ul>
-        <a href="/map">
-          Voir la carte et tous les groupes{" "}
-          <ArrowRight aria-hidden="true" size={17} />
-        </a>
+        <a href="/map">Voir la carte et tous les groupes</a>
       </div>
     </form>
   )

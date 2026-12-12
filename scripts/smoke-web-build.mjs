@@ -75,6 +75,10 @@ try {
       assert.match(body, /href="\/contact"/)
       assert.match(body, /src="\/mas\/logotype-nuit.svg"/)
       assert.match(body, /id="appli-exemple"/)
+      assert.match(body, /id="newsletter-confirmee"/)
+      assert.match(body, /Tambouriné avec ❤️ par/)
+      assert.match(body, /src="\/mas\/carnaval-2023-mco03907.webp"/)
+      assert.doesNotMatch(body, /lucide-arrow-up-right/)
       assert.match(body, /aria-label="Navigation dans la démo"/)
       assert.equal(body.match(/aria-controls="appli-exemple"/g)?.length, 10)
       assert.match(body, /href="\/map\?declaration=1"/)
@@ -108,7 +112,8 @@ try {
   for (const asset of [
     "mas-en-mouvement.webp",
     "pointe-a-pitre.svg",
-    "percussions.webp",
+    "carnaval-2023-mco03907.webp",
+    "carnaval-2023-mco03907-768.webp",
     "logotype-jour.svg",
     "dm-sans.woff2",
     "yellowtail.woff2",

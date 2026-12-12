@@ -1,6 +1,6 @@
 ---
 title: Politique de confidentialité
-date: "11 décembre 2026"
+date: "12 décembre 2026"
 description: "Comment Omasla utilise ta position et tes données, et comment exercer tes droits."
 ---
 
@@ -23,6 +23,12 @@ Le public voit le groupe, le dernier point disponible, sa source et son heure, a
 Clerk gère la connexion et les moyens d’identification que tu choisis. Omasla utilise un identifiant de compte, un rôle et, le cas échéant, les groupes pour lesquels tu peux diffuser. L’équipe habilitée consulte les sessions et les événements nécessaires à la sécurité du suivi et à la modération. Les alertes locales de suivi passent par ton téléphone.
 
 Si tu utilises le [formulaire de contact](/contact), ton adresse de réponse et ton message sont réservés aux administrateurs. Ils servent à traiter ta demande. Si les alertes par courriel sont activées, Brevo transmet à l’éditeur un avis de réception sans le texte de ta demande ni ton adresse.
+
+## Newsletter Omasla
+
+Si tu demandes à recevoir les nouvelles de l’appli, Brevo t’envoie un lien de confirmation. Ton adresse rejoint la liste de diffusion de MarvinL.com après confirmation. Nous l’utilisons avec ton accord pour t’annoncer la sortie de l’appli et ses nouveautés. Tu peux retirer ton accord avec le lien de désinscription de chaque newsletter ou via le [formulaire de contact](/contact).
+
+L’inscription est indépendante de ton compte Omasla. Pour limiter les envois abusifs, Convex conserve temporairement une empreinte de ton adresse pendant une heure.
 
 ## Services et conservation
 

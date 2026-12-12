@@ -1,8 +1,6 @@
+import type { ReactNode } from "react"
 import { useRef, useState } from "react"
 import {
-  ArrowDown,
-  ArrowRight,
-  ArrowUpRight,
   ChevronDown,
   ChevronUp,
   Map,
@@ -11,6 +9,7 @@ import {
   Moon,
   Plus,
   Search,
+  Smartphone,
   Star,
   UserRound,
   X,
@@ -28,6 +27,7 @@ import { MasFooter } from "./mas-footer"
 interface HomeProps {
   catalog?: PublicCatalog
   now: number
+  newsletter?: ReactNode
 }
 
 function Navigation() {
@@ -99,7 +99,7 @@ function Intro() {
         </p>
         <div className="mas-actions">
           <a className="mas-link" href="#appli">
-            Découvrir l’appli <ArrowDown size={20} aria-hidden="true" />
+            <Smartphone size={20} aria-hidden="true" /> Découvrir l’appli
           </a>
           <a className="mas-inline" href="#chercher">
             <Search size={19} aria-hidden="true" /> Trouver un groupe
@@ -162,7 +162,7 @@ const features = [
   },
 ] as const
 
-function Discover() {
+function Discover({ canSubscribe }: { canSubscribe: boolean }) {
   const [screen, setScreen] = useState<Preview>("tonight")
   const active = features.find((f) => f.screen === screen) ?? features[0]
   return (
@@ -201,6 +201,7 @@ function Discover() {
         </div>
         <div className="mas-beta">
           <span>iPhone &amp; Android</span> Bêta en préparation
+          {canSubscribe && <a href="#newsletter">Me prévenir à la sortie</a>}
         </div>
       </div>
       <div className="mas-stage">
@@ -215,7 +216,12 @@ function Discover() {
         <div className="mas-model">
           <AppPreview screen={screen} onScreenChange={setScreen} />
         </div>
-        <small>Démo interactive · positions fictives</small>
+        <small>
+          Démo interactive · positions fictives
+          <a href="https://www.openstreetmap.org/copyright">
+            Plan © OpenStreetMap
+          </a>
+        </small>
       </div>
     </section>
   )
@@ -260,9 +266,8 @@ function Groups({ catalog, now }: HomeProps) {
               <span data-color={color} aria-hidden="true">
                 {initials}
               </span>
-              {group.title}
+              <strong>{group.title}</strong>
               {point && <small>{status}</small>}
-              <ArrowUpRight aria-hidden="true" />
             </a>
           ))}
       </div>
@@ -293,7 +298,7 @@ function Groups({ catalog, now }: HomeProps) {
           </button>
         )}
         <a href="/map" className="mas-inline">
-          Ouvrir la carte <ArrowRight aria-hidden="true" />
+          <Map size={19} aria-hidden="true" /> Ouvrir la carte
         </a>
       </div>
     </section>
@@ -307,15 +312,22 @@ function Contribute() {
       id="participer"
       aria-labelledby="participe-titre"
     >
-      <div className="mas-photo">
+      <figure className="mas-photo">
         <img
-          alt="Illustration d’un groupe de percussionnistes dans la rue à la tombée de la nuit."
+          alt="Deux percussionnistes en rouge frappent la peau de leurs tambours avec des bâtons en défilant dans la rue."
           loading="lazy"
-          src="/mas/percussions.webp"
-          width="1536"
-          height="1024"
+          src="/mas/carnaval-2023-mco03907.webp"
+          srcSet="/mas/carnaval-2023-mco03907-768.webp 768w, /mas/carnaval-2023-mco03907.webp 1440w"
+          sizes="(max-width: 720px) 100vw, max(50vw, 640px)"
+          width="1440"
+          height="1800"
         />
-      </div>
+        <figcaption>
+          <a href="https://macojaune.com/series/carnaval-2023?photo=/media/runs/carnaval-2023/insta_mco03907-d55f0c3209">
+            © Macojaune · Carnaval 2023
+          </a>
+        </figcaption>
+      </figure>
       <div className="mas-sharing">
         <span className="mas-kicker">Participer</span>
         <h2 id="participe-titre">
@@ -338,8 +350,7 @@ function Contribute() {
             ton groupe.
           </p>
           <a className="mas-inline" href="/contact">
-            Demander un accès membre{" "}
-            <ArrowUpRight size={18} aria-hidden="true" />
+            Demander un accès membre
           </a>
         </div>
       </div>
@@ -381,7 +392,7 @@ function Help() {
           Une <em>question ?</em>
         </h2>
         <a className="mas-inline" href="/contact">
-          Écrire à l’équipe <ArrowUpRight size={19} aria-hidden="true" />
+          Écrire à l’équipe
         </a>
       </div>
       <div>
@@ -408,10 +419,19 @@ export function Parade(props: HomeProps) {
       <Navigation />
       <main>
         <Intro />
-        <Discover />
+        <Discover canSubscribe={!!props.newsletter} />
         <Groups {...props} />
         <Contribute />
         <Help />
+        <div id="newsletter">
+          <div id="newsletter-confirmee" className="mas-confirmation">
+            <h2>
+              Merci pour ton <em>inscription !</em>
+            </h2>
+            <p>On te préviendra par e-mail dès que l’appli sera disponible.</p>
+          </div>
+          {props.newsletter}
+        </div>
         <section
           className="mas-partner"
           id="soutenir"
@@ -419,7 +439,7 @@ export function Parade(props: HomeProps) {
         >
           <h2 id="soutenir-titre">Soutenir Omasla</h2>
           <a className="mas-inline" href="https://tally.so/r/3EvMVo">
-            Devenir partenaire <ArrowUpRight size={21} aria-hidden="true" />
+            Devenir partenaire
           </a>
         </section>
       </main>
