@@ -75,6 +75,8 @@ try {
       assert.match(body, /href="\/contact"/)
       assert.match(body, /src="\/mas\/logotype-nuit.svg"/)
       assert.match(body, /id="appli-exemple"/)
+      assert.match(body, /aria-label="Navigation dans la démo"/)
+      assert.equal(body.match(/aria-controls="appli-exemple"/g)?.length, 10)
       assert.match(body, /href="\/map\?declaration=1"/)
       assert.match(body, /iPhone &amp; Android/)
       assert.doesNotMatch(body, /6740550162/)

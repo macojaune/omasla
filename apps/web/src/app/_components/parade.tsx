@@ -12,6 +12,7 @@ import {
   Plus,
   Search,
   Star,
+  UserRound,
   X,
 } from "lucide-react"
 
@@ -152,6 +153,13 @@ const features = [
     title: "Un groupe passe devant toi ?",
     text: "Appuie sur le bouton +, choisis le groupe et confirme ta position. Les autres spectateurs voient où tu l’as croisé. Il faut être connecté pour publier.",
   },
+  {
+    screen: "me",
+    icon: UserRound,
+    label: "Moi",
+    title: "Et toi, tu as vu qui ?",
+    text: "Dans « Moi », retrouve les groupes que tu as signalés et l’heure de chaque passage. Tu peux aussi suivre les groupes sur la carte sans créer de compte.",
+  },
 ] as const
 
 function Discover() {
@@ -205,9 +213,9 @@ function Discover() {
           <path d="m274 8 8 120 93-96-31 114 106-53-78 102 106-4-100 61 85 48-131 2 96 114-123-56 12 133-74-108-76 102 9-125-127 64 66-105L4 334l94-75L0 212l104-5-65-95 110 43L105 33l99 102Z" />
         </svg>
         <div className="mas-model">
-          <AppPreview screen={screen} />
+          <AppPreview screen={screen} onScreenChange={setScreen} />
         </div>
-        <small>Exemple de sortie · positions fictives</small>
+        <small>Démo interactive · positions fictives</small>
       </div>
     </section>
   )

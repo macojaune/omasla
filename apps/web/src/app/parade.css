@@ -189,11 +189,12 @@
   display: block;
   width: max-content;
   position: relative;
-  margin: 0.025em 0 0 0.01em;
+  margin: -0.36em 0 0 0.18em;
   word-spacing: 0.08em;
   font-size: 1.26em;
   line-height: 0.95;
-  -webkit-text-stroke: 0.012em currentColor;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 0.055em var(--paper);
 }
 .mas-heading h1 span {
   color: var(--hot);
@@ -403,13 +404,15 @@
 .mas-modes button {
   min-height: 46px;
   border-radius: 3rem;
-  padding: 0.6em 1em;
+  padding: 0.6em 0.8em;
   color: var(--paper);
   font: inherit;
+  font-size: clamp(14px, 1.25vw, 16px);
   font-weight: 750;
   display: flex;
   align-items: center;
-  gap: 0.5em;
+  justify-content: center;
+  gap: 0.4em;
   background: transparent;
   border: 1px solid #fff9;
 }
@@ -481,10 +484,10 @@
   transform: translate(-50%, -50%) rotate(-8deg);
 }
 .mas-model {
-  width: min(50%, 302px);
+  width: clamp(236px, 50%, 302px);
   transform: rotate(-5deg);
 }
-.mas-stage small {
+.mas-stage > small {
   font-weight: 600;
   letter-spacing: 0.01em;
   margin-top: 36px;
@@ -911,6 +914,20 @@
     padding-inline: 100px;
   }
 }
+@media (max-width: 1180px) {
+  .mas-modes {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .mas-modes button {
+    flex-direction: column;
+    padding: 0.65em 0;
+    border-radius: 16px;
+    font-size: clamp(11px, 1.45vw, 14px);
+    gap: 4px;
+  }
+}
 @media (max-width: 1060px) {
   .mas-site {
     --edge: 4.7vw;
@@ -931,12 +948,8 @@
   .mas-actions .mas-inline {
     font-size: 14px;
   }
-  .mas-modes {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-  }
   .mas-model {
-    width: min(65%, 264px);
+    width: clamp(236px, 65%, 264px);
   }
   .mas-directory h2 {
     font-size: 6.5vw;
@@ -1006,7 +1019,7 @@
     margin-top: 0.32em;
     margin-bottom: 0.5em;
   }
-  .mas-stage small {
+  .mas-stage > small {
     font-size: 12px;
   }
   .mas-colophon label {
@@ -1111,14 +1124,20 @@
   .mas-discover {
     padding-top: 44px;
   }
+  .mas-feature-copy {
+    display: contents;
+  }
   .mas-feature-copy h2 {
     font-size: clamp(52px, 11.6vw, 72px);
     margin-bottom: 0.49em;
   }
   .mas-modes button {
-    min-height: 44px;
-    padding: 0.63em 1em;
-    font-size: 15px;
+    font-size: clamp(11px, 3.2vw, 14px);
+  }
+  /* Keep the phone next to the controls as the explanation changes height. */
+  .mas-step,
+  .mas-beta {
+    order: 1;
   }
   .mas-step {
     margin: 28px 0 18px;
@@ -1132,7 +1151,7 @@
     min-height: 6em;
   }
   .mas-model {
-    width: min(58vw, 233px);
+    width: min(100%, 236px);
   }
   .mas-burst {
     width: min(110%, 460px);
