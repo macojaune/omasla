@@ -6,7 +6,7 @@ export function MasFooter() {
   const { theme, setTheme } = useTheme()
   return (
     <footer className="mas-footer">
-      <MasBrand />
+      <MasBrand night />
       <nav aria-label="Liens utiles">
         <a href="/contact">Contact</a>
         <a href="/politique-de-confidentialite">Confidentialité</a>

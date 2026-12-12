@@ -56,7 +56,7 @@ function observationError(error: unknown) {
       ? data.code
       : ""
   if (code.includes("GROUP_ALREADY_LIVE"))
-    return "Le référent a démarré le live. Sa position est prioritaire ; ta déclaration n'a pas été publiée."
+    return "Un membre du groupe a lancé le direct. Ta position n’a pas été publiée."
   if (code.includes("INVALID_OBSERVATION_TIME"))
     return "La position est trop ancienne. Actualise-la avant de publier."
   if (code.includes("CONFIGURATION_REQUIRED"))
@@ -67,17 +67,19 @@ function observationError(error: unknown) {
     code === "AUTH_EXPIRED"
   )
     return "Ta session a expiré. Reconnecte-toi avant de publier."
-  return "Envoi non confirmé. Vérifie la connexion avant de réessayer ; aucun envoi automatique n'est prévu."
+  return "Envoi non confirmé. Vérifie la connexion avant de réessayer. Le partage ne reprendra pas tout seul."
 }
 
 export function AddPositionDialog({
   isOpen,
   onOpenChange,
   catalog,
+  initialGroup,
 }: {
   isOpen: boolean
   onOpenChange: (open: boolean) => void
   catalog: CatalogState
+  initialGroup: string
 }) {
   const { declaration } = mapRoute.useSearch()
   const { status, accessToken } = useBrowserAuth()
@@ -99,12 +101,15 @@ export function AddPositionDialog({
   latest.current = { selected, status }
 
   useEffect(() => {
-    const saved = readDraft()
-    if (saved) {
-      setSelectedGroup(saved.groupId)
-    }
     if (declaration === 1) onOpenChange(true)
   }, [declaration, onOpenChange])
+
+  useEffect(() => {
+    if (!isOpen) return
+    const saved = declaration === 1 ? readDraft() : null
+    setSelectedGroup(initialGroup || (saved?.groupId ?? ""))
+    setError(null)
+  }, [isOpen, initialGroup, declaration])
 
   const attempt = useRef(0)
   useEffect(() => {
@@ -183,7 +188,7 @@ export function AddPositionDialog({
       }
       if (!latest.current.selected?.canObserve) {
         setError(
-          "Ce groupe est maintenant en live. La déclaration est bloquée.",
+          "Un membre vient de lancer le direct pour ce groupe. Ton point n’a pas été envoyé.",
         )
         return
       }
@@ -227,13 +232,12 @@ export function AddPositionDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-[95dvw] sm:max-w-[425px]">
+      <DialogContent className="om-dialog max-h-[92dvh] max-w-[94dvw] overflow-y-auto sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Déclarer la position d'un groupe</DialogTitle>
+          <DialogTitle>Quel groupe vois-tu ?</DialogTitle>
           <DialogDescription>
-            Publie seulement si le groupe est près de toi : ta position actuelle
-            et l’heure du relevé seront partagées. Pendant le live, seul le
-            référent partage sa position.
+            Partage uniquement si le groupe passe devant toi. Ta position
+            actuelle et l’heure du relevé seront visibles sur la carte.
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-3">
@@ -250,9 +254,13 @@ export function AddPositionDialog({
           >
             <option value="">Sélectionner un groupe</option>
             {catalog.data?.groups.map((group) => (
-              <option key={group.id} value={group.id}>
+              <option
+                key={group.id}
+                value={group.id}
+                disabled={!group.canObserve}
+              >
                 {group.title}
-                {group.live ? " — en live" : ""}
+                {group.live ? " — en direct" : ""}
               </option>
             ))}
           </select>
@@ -261,8 +269,7 @@ export function AddPositionDialog({
               role="status"
               className="text-sm text-amber-700 dark:text-amber-400"
             >
-              Ce groupe est en live. Sa position est fournie par le référent ;
-              la déclaration est bloquée.
+              Le partage est réservé au membre du groupe qui assure le direct.
             </p>
           )}
           {permissionHint && permissionHint !== locationError && (

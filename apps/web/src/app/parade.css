@@ -1,18 +1,27 @@
-/* Public pages. The map and private console keep their own layout. */
+/* The public poster uses paper and ink in both system themes. */
 .mas-site {
-  --edge: max(5.5vw, (100% - 85rem) / 2);
+  --edge: max(6vw, (100% - 1392px)/2);
+  --space: clamp(72px, 8vw, 146px);
+  --ink: #1c1622;
+  --paper: #fdf7eb;
+  --purple: #5520d9;
+  --hot: #f4441e;
+  --sun: #ffd136;
+  --lilac: #d3bcff;
   --display: "Mas Display", Impact, sans-serif;
-  --ink: var(--mas-ink);
-  --paper: var(--mas-paper);
-  --lilac: var(--mas-lilac);
-  color: var(--paper);
-  background: var(--ink);
-  font-family: "Helvetica Neue", Arial, sans-serif;
-  -webkit-font-smoothing: antialiased;
+  --brush: "Mas Brush", cursive;
+  color: var(--ink);
+  background: var(--paper);
   overflow: clip;
+  font:
+    500 1rem/1.5 "DM Sans",
+    Helvetica,
+    Arial,
+    sans-serif;
+  color-scheme: light;
 }
 .mas-site ::selection {
-  background: var(--lilac);
+  background: var(--sun);
   color: var(--ink);
 }
 .mas-site :is(a, button, input, select, summary):focus-visible {
@@ -26,12 +35,19 @@
   margin: 0;
 }
 .mas-site :is(h1, h2) {
-  font-family: var(--display);
-  font-weight: 400;
+  font: 400 clamp(58px, 6.1vw, 98px) / 1 var(--display);
   text-transform: uppercase;
+  letter-spacing: -0.02em;
+}
+.mas-site :is(h1, h2) em {
+  display: inline-block;
+  font: 400 1.24em/0.83 var(--brush);
+  letter-spacing: -0.045em;
+  text-transform: none;
+  transform: rotate(-5deg);
+  color: var(--purple);
 }
 .mas-site p {
-  line-height: 1.55;
   text-wrap: pretty;
 }
 .mas-site svg {
@@ -48,7 +64,7 @@
   top: 10px;
   left: 12px;
   padding: 14px;
-  background: var(--ink);
+  background: var(--paper);
 }
 .mas-skip:not(:focus) {
   transform: translateY(-160%);
@@ -58,24 +74,22 @@
   z-index: 6;
   display: flex;
   align-items: center;
-  gap: clamp(24px, 4vw, 70px);
+  justify-content: space-between;
+  gap: 3vw;
   padding-inline: var(--edge);
-  height: clamp(78px, 6.6vw, 106px);
-  background: var(--ink);
-  border-bottom: 1px solid #faf6ea30;
+  height: clamp(82px, 7vw, 114px);
 }
 .mas-nav .mas-brand {
   order: -2;
 }
 .mas-nav .mas-brand,
 .mas-footer .mas-brand {
-  width: clamp(152px, 13.4vw, 218px);
+  width: clamp(152px, 13.3vw, 208px);
 }
 .mas-nav nav {
   order: -1;
   display: flex;
-  gap: clamp(22px, 3vw, 54px);
-  margin-left: auto;
+  gap: clamp(20px, 3vw, 50px);
 }
 .mas-nav nav a,
 .mas-footer nav a {
@@ -83,159 +97,487 @@
   min-height: 44px;
   align-items: center;
   font-size: clamp(15px, 1.14vw, 18px);
-  font-weight: 600;
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
-.mas-site :is(.mas-nav nav, .mas-footer) a:hover {
-  color: var(--lilac);
+.mas-nav nav a:hover {
+  color: var(--purple);
+}
+.mas-site .mas-footer a:hover {
   text-decoration: underline;
 }
 .mas-menu {
   display: none;
 }
-.mas-site .mas-link {
+.mas-site .mas-link,
+.mas-site .mas-inline {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 48px;
-  padding: 0.84em 1.36em;
-  gap: 0.65em;
-  background: var(--lilac);
-  color: var(--ink);
-  border-radius: 100px;
-  font-size: clamp(15px, 1.13vw, 18px);
-  line-height: 1.25;
-  font-weight: 700;
+  min-height: 46px;
+  gap: 0.55em;
+  font-size: clamp(15px, 1.15vw, 19px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.mas-site .mas-link {
+  background: var(--purple);
+  color: white;
+  border-radius: 4rem;
+  padding: 1.1em 1.55em;
   white-space: nowrap;
+  transition:
+    transform 0.18s,
+    background-color 0.18s;
+}
+.mas-site .mas-map-link {
+  padding: 0.92em 1.48em;
+  background: var(--ink);
 }
 .mas-site .mas-link:hover {
-  background: var(--paper);
+  transform: translateY(-3px);
+  background: #361087;
 }
 .mas-site .mas-link:focus-visible {
-  outline-color: var(--paper);
+  outline-color: var(--ink);
 }
-
-/* The stroke and pin share the artwork’s 1536 by 1024 coordinate system. */
-.mas-poster {
+.mas-site .mas-inline:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.32em;
+}
+.mas-cover {
+  display: grid;
+  grid-template-columns: 46% 54%;
+  align-items: center;
+  padding: clamp(10px, 1vw, 22px) var(--edge) clamp(56px, 4vw, 82px);
   position: relative;
   isolation: isolate;
+}
+.mas-heading {
+  position: relative;
+  z-index: 1;
+  padding-block: 2.5vw;
+}
+.mas-place,
+.mas-kicker {
   display: flex;
   align-items: center;
-  background: #100f12;
-  min-height: clamp(560px, 49.5vw, 810px);
-  padding: clamp(52px, 4.5vw, 88px) var(--edge) clamp(70px, 6vw, 110px);
+  gap: 9px;
+  font-size: clamp(12px, 1vw, 16px);
+  text-transform: uppercase;
+  font-weight: 850;
+  letter-spacing: 0.115em;
 }
-.mas-scenery {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
+.mas-place svg {
+  fill: var(--hot);
+  color: var(--hot);
 }
-.mas-city {
-  position: absolute;
-  width: 92%;
-  aspect-ratio: 3/2;
-  top: 50%;
-  right: 0;
-  transform: translateY(-50%);
+.mas-place svg circle {
+  fill: var(--paper);
+  stroke: none;
 }
-.mas-darse,
-.mas-track {
+.mas-heading h1 {
+  width: max-content;
+  margin: 0.24em 0 0.4em -0.02em;
+  font-size: min(8.76vw, 138px);
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+  line-height: 1;
+}
+.mas-heading h1 em {
+  display: block;
+  width: max-content;
+  position: relative;
+  margin: 0.025em 0 0 0.01em;
+  word-spacing: 0.08em;
+  font-size: 1.26em;
+  line-height: 0.95;
+  -webkit-text-stroke: 0.012em currentColor;
+}
+.mas-heading h1 span {
+  color: var(--hot);
+}
+.mas-heading h1 svg {
+  color: var(--hot);
   position: absolute;
+  bottom: -0.18em;
+  left: 13%;
+  width: 81%;
+  transform: rotate(3deg);
+}
+.mas-heading p {
+  max-width: min(91%, 25em);
+  font-size: clamp(17px, 1.45vw, 23px);
+  line-height: 1.46;
+  letter-spacing: -0.02em;
+}
+.mas-actions,
+.mas-group-controls {
+  display: flex;
+  align-items: center;
+  gap: clamp(20px, 2.1vw, 40px);
+  flex-wrap: wrap;
+}
+.mas-actions {
+  margin-top: clamp(24px, 2.6vw, 46px);
+}
+.mas-cover-art {
+  position: relative;
+  width: 104%;
+  margin-inline-start: 1%;
+  aspect-ratio: 1.08;
+  isolation: isolate;
+}
+.mas-collage {
+  position: absolute;
+  top: -2%;
   width: 100%;
-  height: 100%;
-  inset: 0;
-}
-.mas-darse {
+  height: auto;
+  mix-blend-mode: multiply;
+  filter: contrast(1.12) brightness(1.045) saturate(0.95);
   mask-image: linear-gradient(
-    to right,
-    transparent 11%,
-    #0002 24%,
-    #000b 43%,
-    #000 56%
+    to bottom,
+    transparent,
+    #000 3%,
+    #000 97%,
+    transparent
   );
+  transition: transform 0.5s;
 }
-.mas-city::after {
+.mas-cover-art::before {
   content: "";
   position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    90deg,
-    #100f12 5%,
-    #100f12b3 22%,
-    transparent 51%
+  inset: -3% -3% -9%;
+  z-index: -1;
+  background: var(--paper);
+}
+.mas-handset {
+  position: absolute;
+  left: 34%;
+  top: 32%;
+  width: 30%;
+  transform: rotate(8deg);
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.24, 1);
+}
+.mas-sample {
+  position: absolute;
+  bottom: -1%;
+  left: 50%;
+  white-space: nowrap;
+  transform: translateX(-50%) rotate(-12deg);
+  background: var(--sun);
+  color: var(--ink);
+  font-weight: 850;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  padding: 0.35em 0.86em;
+  font-size: clamp(9px, 0.73vw, 11px);
+  clip-path: polygon(
+    2% 5%,
+    100% 0,
+    98% 20%,
+    100% 80%,
+    98% 100%,
+    0 95%,
+    2% 50%,
+    0 25%
   );
 }
-.mas-track {
-  filter: drop-shadow(1px 2px 3px #160615bd);
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .mas-cover-art:hover .mas-handset {
+    transform: translateY(-2%) rotate(2deg) scale(1.035);
+  }
+  .mas-cover-art:hover .mas-collage {
+    transform: scale(1.02);
+  }
 }
-.mas-track path {
-  mask-image: linear-gradient(90deg, transparent 34%, black 52%);
-}
-.mas-marker {
-  position: absolute;
-  z-index: 1;
-  width: 12.5%;
-  height: auto;
-  left: 67.9%;
-  top: 54.2%;
-  transform: translate(-53%, -100%);
-  filter: drop-shadow(0 6px 0 #431824) drop-shadow(0 8px 9px #0e080c80);
-}
-.mas-note {
-  position: absolute;
-  z-index: 1;
-  top: 72%;
-  left: 51%;
-  transform: rotate(-8deg);
-  font:
-    400 2.45vw/1 "Mas Marker",
-    cursive;
-  color: #fff6e3;
-  text-shadow: 0 2px 8px #110923;
-}
-.mas-note svg {
-  position: absolute;
-  width: 90%;
-  left: 95%;
-  top: -39%;
-  transform: rotate(-23deg);
-}
-.mas-copy {
-  width: min(45vw, 690px);
-}
-.mas-copy h1 {
-  font-size: clamp(99px, 11.8vw, 182px);
-  line-height: 1;
-  letter-spacing: -0.032em;
-  transform-origin: 0 50%;
-  transform: rotate(-2.8deg) skewX(-5deg);
-  margin-left: -0.012em;
-  white-space: nowrap;
-  width: fit-content;
-}
-.mas-copy h1 span,
-.mas-copy h1 em {
-  display: block;
-}
-.mas-copy h1 em {
-  color: var(--lilac);
-  font-style: normal;
+/* A ripped edge marks the shift from the poster to the app. */
+.mas-discover,
+.mas-help,
+.mas-jump {
+  display: grid;
+  grid-template-columns: 44% 50%;
+  align-items: center;
+  justify-content: space-between;
   position: relative;
 }
-.mas-copy h1 svg {
-  position: absolute;
-  right: 3%;
-  width: 54%;
-  bottom: -12%;
-  color: var(--mas-red);
-  transform: rotate(-0.8deg);
+.mas-discover {
+  background: var(--purple);
+  color: var(--paper);
+  padding: clamp(58px, 5.4vw, 105px) var(--edge) var(--space);
+  margin-top: 2.2vw;
 }
-.mas-copy p {
-  margin: clamp(24px, 2.4vw, 40px) 0 clamp(22px, 2vw, 34px);
-  font-size: clamp(18px, 1.54vw, 24px);
-  max-width: 22em;
-  line-height: 1.42;
+.mas-discover::before {
+  content: "";
+  position: absolute;
+  bottom: calc(100% - 1px);
+  width: 100%;
+  height: clamp(38px, 4.4vw, 84px);
+  background: var(--purple);
+  clip-path: polygon(
+    0 52%,
+    3% 57%,
+    3.4% 55%,
+    4% 63%,
+    6.8% 52%,
+    8% 54%,
+    8.6% 48%,
+    9% 51%,
+    10.3% 42%,
+    13% 43%,
+    14.8% 37%,
+    17.5% 40%,
+    20% 27%,
+    20.3% 30%,
+    21% 23%,
+    22% 30%,
+    24% 21%,
+    25% 28%,
+    28% 22%,
+    30% 27%,
+    30.2% 32%,
+    32% 26%,
+    35% 36%,
+    36.5% 33%,
+    37% 40%,
+    38% 38%,
+    40% 43%,
+    40.5% 41%,
+    42% 50%,
+    43% 46%,
+    46% 58%,
+    48.5% 57%,
+    49% 62%,
+    51% 58%,
+    52% 64%,
+    56% 61%,
+    57% 63%,
+    58% 58%,
+    61% 60%,
+    64% 51%,
+    65% 54%,
+    68% 47%,
+    69% 50%,
+    71% 37%,
+    71.5% 40%,
+    74% 34%,
+    75% 37%,
+    78% 24%,
+    78.5% 30%,
+    79% 27%,
+    80% 18%,
+    82% 21%,
+    83% 13%,
+    83.6% 21%,
+    87% 14%,
+    91% 20%,
+    92% 17%,
+    93% 21%,
+    94% 16%,
+    96% 29%,
+    97% 26%,
+    100% 33%,
+    100% 100%,
+    0 100%
+  );
+}
+.mas-feature-copy {
+  grid-column: 2;
+  grid-row: 1;
+}
+.mas-feature-copy .mas-kicker {
+  color: var(--sun);
+}
+.mas-feature-copy h2 {
+  margin: 0.28em 0 0.56em;
+}
+.mas-feature-copy h2 em {
+  color: var(--sun);
+}
+.mas-modes {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.mas-modes button {
+  min-height: 46px;
+  border-radius: 3rem;
+  padding: 0.6em 1em;
+  color: var(--paper);
+  font: inherit;
+  font-weight: 750;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  background: transparent;
+  border: 1px solid #fff9;
+}
+.mas-modes button:hover {
+  background: #ffffff1a;
+}
+.mas-modes button[aria-pressed="true"] {
+  color: var(--ink);
+  background: var(--sun);
+  border-color: transparent;
+  outline-color: var(--paper);
+}
+.mas-step {
+  margin: clamp(24px, 2.8vw, 45px) 0;
+}
+.mas-step h3,
+.mas-member h3 {
+  font-size: clamp(23px, 2vw, 34px);
+  line-height: 1.1;
+  letter-spacing: -0.045em;
+  font-weight: 850;
+}
+.mas-step p,
+.mas-sharing p {
+  font-size: clamp(17px, 1.35vw, 22px);
+  max-width: 31em;
+  letter-spacing: -0.015em;
+  margin-top: 1em;
+}
+.mas-step p {
+  min-height: 6em;
+}
+.mas-beta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  color: #f2eaff;
+  letter-spacing: -0.01em;
+}
+.mas-beta span {
+  font-weight: 850;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+.mas-beta span::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--sun);
+}
+.mas-stage {
+  display: grid;
+  grid-template-columns: 1fr;
+  position: relative;
+  justify-items: center;
+  align-items: center;
+  isolation: isolate;
+}
+.mas-burst {
+  position: absolute;
+  z-index: -1;
+  color: var(--sun);
+  width: 103%;
+  top: 48%;
+  left: 49%;
+  transform: translate(-50%, -50%) rotate(-8deg);
+}
+.mas-model {
+  width: min(50%, 302px);
+  transform: rotate(-5deg);
+}
+.mas-stage small {
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  margin-top: 36px;
+  color: white;
+}
+.mas-directory,
+.mas-help {
+  padding: var(--space) var(--edge);
+}
+.mas-directory-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+}
+.mas-directory h2 {
+  margin-top: 0.22em;
+}
+.mas-directory .mas-kicker {
+  color: var(--purple);
+}
+.mas-directory sup {
+  font:
+    800 0.32em/1 "DM Sans",
+    sans-serif;
+  vertical-align: top;
+  position: relative;
+  top: 0.2em;
+  color: var(--purple);
+  padding-left: 0.35em;
+  letter-spacing: -0.04em;
+}
+.mas-directory > p {
+  margin-top: 1.4em;
+  font-size: clamp(16px, 1.2vw, 21px);
+}
+.mas-index {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 6vw;
+  margin-top: 2.4em;
+}
+.mas-index a {
+  border-top: 1px solid #20163133;
+  padding: 1rem 0;
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  font-size: clamp(18px, 1.5vw, 25px);
+  font-weight: 850;
+  text-transform: uppercase;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+.mas-index a:hover,
+.mas-group-controls a {
+  color: var(--purple);
+}
+.mas-index a span {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.5em;
+  height: 2.5em;
+  transform: rotate(-6deg);
+  font-family: var(--display);
+  font-weight: 400;
+  border-radius: 31%;
+  color: var(--ink);
+  background: var(--badge);
+  transition: transform 0.2s;
+}
+.mas-index a:nth-child(4n + 2) span,
+.mas-index a:nth-child(4n + 3) span {
+  transform: rotate(6deg);
+}
+.mas-index a:hover span {
+  transform: rotate(0) scale(1.07);
+}
+.mas-index a svg {
+  margin-left: auto;
+}
+.mas-index small {
+  font:
+    750 14px/1.2 "DM Sans",
+    sans-serif;
+  color: #21624c;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.mas-group-controls {
+  justify-content: space-between;
+  margin-top: 2rem;
 }
 .mas-finder {
   position: relative;
@@ -286,7 +628,7 @@
   color: var(--ink);
 }
 .mas-field button:hover,
-.mas-controls button:hover {
+.mas-field button:active {
   color: var(--paper);
   background: var(--ink);
 }
@@ -343,233 +685,123 @@
 .mas-site .mas-options a:focus-visible {
   outline-offset: -3px;
 }
-.mas-poster:has(.mas-options:not([hidden])) {
-  z-index: 5;
+.mas-field {
+  background: white;
+  border: 2px solid var(--ink);
 }
-
-/* A manually scrollable bill of the groups actually in the directory. */
-.mas-strip {
+.mas-options {
+  background: #fffdfa;
+}
+.mas-jump {
+  background: var(--ink);
+  color: var(--paper);
+  grid-template-columns: 50% 50%;
+}
+.mas-photo {
   position: relative;
-  z-index: 2;
-  margin: -1.35vw -1vw;
-  display: flex;
-  align-items: center;
-  background: var(--lilac);
-  color: var(--ink);
-  height: clamp(76px, 6.7vw, 116px);
-  transform: rotate(-1.5deg);
+  align-self: stretch;
 }
-.mas-names {
-  flex: 1;
-  display: flex;
-  min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
-  scroll-padding-inline: 6vw;
-}
-.mas-names::-webkit-scrollbar {
-  display: none;
-}
-.mas-names a {
-  display: flex;
-  align-items: center;
-  flex: none;
-  white-space: nowrap;
-  gap: 2.6vw;
-  padding: 8px 0 8px 2.6vw;
-  min-height: 52px;
-  text-transform: uppercase;
-  font: 400 clamp(29px, 3.15vw, 56px) / 1.1 var(--display);
-  transition: color 150ms ease;
-}
-.mas-names a:last-child {
-  padding-right: 4vw;
-}
-.mas-names a:hover {
-  color: #4a12b1;
-}
-.mas-names svg {
-  width: 0.67em;
-  height: 0.67em;
-  color: #541dcd;
-}
-.mas-site .mas-names a:focus-visible {
-  outline-offset: -2px;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-.mas-controls {
-  position: relative;
-  display: flex;
-  gap: 7px;
-  padding: 0 max(3.2vw, 18px) 0 18px;
-}
-.mas-controls::before {
-  content: "";
+.mas-photo img {
   position: absolute;
-  right: 100%;
-  inset-block: -3px;
-  width: 48px;
-  background: linear-gradient(to right, transparent, var(--lilac));
-  pointer-events: none;
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  object-position: 62% 55%;
 }
-.mas-controls button {
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  border: 1.5px solid var(--ink);
-  border-radius: 50%;
+.mas-sharing {
+  padding: clamp(60px, 6.8vw, 130px) var(--edge) clamp(60px, 6.8vw, 130px)
+    clamp(44px, 6vw, 120px);
+  max-width: 870px;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .mas-names {
-    scroll-behavior: smooth;
-  }
-  .mas-track path {
-    animation: mas-route 2s cubic-bezier(0.15, 0.55, 0.3, 1) 1;
-  }
-  @keyframes mas-route {
-    from {
-      stroke-dashoffset: 224;
-    }
-    to {
-      stroke-dashoffset: 0;
-    }
-  }
+.mas-sharing h2 {
+  margin: 0.36em 0 0.45em;
 }
-
-.mas-guide {
-  padding: clamp(86px, 9vw, 162px) var(--edge) clamp(78px, 7vw, 120px);
-  display: grid;
-  grid-template-columns: 1.1fr 1fr;
-  align-items: center;
-  gap: 9%;
-  background: var(--paper);
+.mas-sharing .mas-kicker,
+.mas-sharing h2 em {
+  color: var(--sun);
+}
+.mas-sharing .mas-link {
+  margin-top: 30px;
+  background: var(--sun);
   color: var(--ink);
+  outline-color: white;
 }
-.mas-guide h2 {
-  font-size: clamp(56px, 6.8vw, 108px);
-  line-height: 1.03;
-  letter-spacing: -0.027em;
+.mas-sharing .mas-link:hover {
+  background: #ffe268;
 }
-.mas-guide h2 em {
+.mas-member {
+  margin-top: 42px;
+  padding-top: 34px;
+  border-top: 1px solid #fff4;
+}
+.mas-member h3 {
+  font-size: clamp(20px, 1.66vw, 28px);
+}
+.mas-member p {
+  font-size: clamp(16px, 1.18vw, 20px);
+}
+.mas-member .mas-inline {
+  color: var(--lilac);
+  margin-top: 10px;
+  text-align: left;
+  justify-content: start;
+}
+.mas-help {
+  align-items: start;
+  grid-template-columns: 38% 59%;
+}
+.mas-help em {
   display: block;
-  color: #5a1ceb;
-  font-style: normal;
+  width: max-content;
 }
-.mas-guide p,
-.mas-partner p {
-  font-size: clamp(17px, 1.35vw, 21px);
+.mas-help .mas-inline {
+  margin-top: 2.2rem;
 }
-.mas-guide p {
-  margin-top: 22px;
-  max-width: 48ch;
+.mas-help details {
+  border-top: 1px solid #21192d44;
 }
-.mas-faq {
-  margin-top: 2rem;
+.mas-help details:last-child {
+  border-bottom: 1px solid #21192d44;
 }
-.mas-faq details {
-  border-top: 1px solid #211b2c52;
-}
-.mas-faq details:last-child {
-  border-bottom: 1px solid #211b2c52;
-}
-.mas-faq summary {
-  list-style: none;
+.mas-help summary {
+  text-wrap: pretty;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  font-size: clamp(18px, 1.5vw, 25px);
+  font-weight: 770;
+  letter-spacing: -0.03em;
   gap: 14px;
-  min-height: 60px;
-  padding: 15px 0;
-  font-size: clamp(17px, 1.35vw, 22px);
-  font-weight: 700;
-  line-height: 1.35;
+  list-style: none;
+  padding-block: 1.04em;
 }
-.mas-faq summary::-webkit-details-marker {
+.mas-help summary::-webkit-details-marker {
   display: none;
 }
-.mas-faq summary:hover,
-.mas-faq details[open] summary {
-  color: #5120b1;
+.mas-help details[open] summary {
+  color: var(--purple);
 }
-.mas-faq [open] svg {
-  transform: rotate(180deg);
+.mas-help details[open] svg {
+  transform: rotate(45deg);
 }
-.mas-faq details p {
-  font-size: 1.025rem;
-  margin: 0 0 1.4em;
-}
-.mas-member {
-  scroll-margin-top: 54px;
-}
-.mas-stamps {
-  display: flex;
-  isolation: isolate;
-  align-items: center;
-  margin: 0 0 9%;
-  padding: 0 3%;
-}
-.mas-stamps img {
-  width: 54%;
-  height: auto;
-  transform: rotate(-10deg);
-  filter: hue-rotate(29deg);
-}
-.mas-stamps img + img {
-  margin-left: -9%;
-  transform: rotate(8deg) translateY(3%);
-  filter: hue-rotate(-59deg);
-}
-.mas-member h3 {
-  margin: 0;
-  font: 400 clamp(28px, 2.9vw, 46px) / 1.12 var(--display);
-  text-wrap: balance;
-}
-.mas-member p {
-  margin-top: 14px;
-}
-.mas-site .mas-text-link {
-  color: #5120b1;
-  display: inline-flex;
-  gap: 7px;
-  align-items: center;
-  min-height: 44px;
-  margin-top: 0.7rem;
-  font-weight: 700;
-  text-decoration: underline;
-  font-size: clamp(16px, 1.2vw, 19px);
-}
-.mas-text-link:hover {
-  color: var(--ink);
+.mas-help details p {
+  font-size: clamp(16px, 1.2vw, 20px);
+  padding-bottom: 1.5em;
 }
 .mas-partner {
   display: flex;
   align-items: center;
-  padding: clamp(46px, 5vw, 86px) var(--edge);
-  gap: clamp(24px, 3.4vw, 64px);
-  background: #5a1ceb;
-  color: var(--paper);
-}
-.mas-partner > svg {
-  width: clamp(44px, 6.2vw, 110px);
-  height: auto;
-  color: var(--lilac);
-  transform: rotate(10deg);
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  background: var(--sun);
+  padding: clamp(36px, 4.2vw, 74px) var(--edge);
 }
 .mas-partner h2 {
-  font-size: clamp(42px, 4.5vw, 86px);
-  line-height: 1.06;
+  font-size: clamp(46px, 4.1vw, 76px);
 }
-.mas-partner p {
-  margin-top: 10px;
-}
-.mas-partner .mas-link {
-  margin-left: auto;
-  background: var(--paper);
-}
-.mas-partner .mas-link:hover {
-  background: var(--lilac);
+.mas-partner .mas-inline {
+  font-size: clamp(18px, 1.4vw, 25px);
 }
 .mas-footer {
   display: flex;
@@ -614,236 +846,6 @@
   color: var(--paper);
   margin-left: 12px;
 }
-
-@media (min-width: 1700px) {
-  .mas-city {
-    width: min(92vw, 1830px);
-    right: calc((100vw - min(100vw, 1920px)) / 2);
-    mask-image: linear-gradient(to right, #000 87%, transparent);
-  }
-  .mas-note {
-    font-size: 42px;
-  }
-}
-@media (max-width: 1000px) {
-  .mas-poster {
-    min-height: 505px;
-  }
-  .mas-city {
-    width: max(98vw, 800px);
-    right: -6%;
-  }
-  .mas-darse {
-    mask-image: linear-gradient(90deg, transparent 23%, #0004 40%, #000 59%);
-  }
-  .mas-note {
-    left: 60%;
-    top: 75%;
-    font-size: 26px;
-  }
-  .mas-copy {
-    width: 48vw;
-  }
-  .mas-copy h1 {
-    font-size: 12.4vw;
-  }
-  .mas-guide {
-    gap: 6%;
-  }
-  .mas-copy p {
-    text-shadow: 0 1px 5px #100f12;
-  }
-  .mas-partner > svg {
-    display: none;
-  }
-}
-@media (max-width: 690px) {
-  .mas-site {
-    --edge: clamp(18px, 5.5vw, 36px);
-  }
-  .mas-nav {
-    gap: 8px;
-    padding-right: calc(var(--edge) - 8px);
-    height: 72px;
-  }
-  .mas-nav .mas-brand {
-    width: clamp(117px, 32vw, 145px);
-  }
-  .mas-menu {
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    flex-shrink: 0;
-  }
-  .mas-nav .mas-map-link {
-    margin-left: auto;
-    min-height: 44px;
-    font-size: 14px;
-    padding: 0.65rem 0.94rem;
-    gap: 7px;
-  }
-  .mas-nav nav {
-    display: none;
-  }
-  .mas-nav nav[data-open="true"] {
-    position: absolute;
-    top: 100%;
-    inset-inline: 0;
-    display: grid;
-    gap: 0;
-    padding: 0 var(--edge) 16px;
-    background: var(--ink);
-  }
-  .mas-nav nav a {
-    min-height: 54px;
-    border-top: 1px solid #faf6ea33;
-  }
-  .mas-poster {
-    display: block;
-    min-height: 0;
-    padding: 40px var(--edge) clamp(235px, 64vw, 357px);
-  }
-  .mas-scenery {
-    top: auto;
-    height: clamp(342px, 93vw, 483px);
-  }
-  .mas-city {
-    width: clamp(570px, 158vw, 882px);
-    top: auto;
-    bottom: -15%;
-    right: -17%;
-    transform: none;
-  }
-  .mas-darse {
-    mask-image: linear-gradient(180deg, transparent 0%, #0001 12%, #000 49%);
-  }
-  .mas-city::after {
-    display: none;
-  }
-  .mas-marker {
-    width: 12.4%;
-  }
-  .mas-note {
-    font-size: clamp(19px, 4.6vw, 28px);
-    left: 48%;
-    top: 71%;
-  }
-  .mas-note svg {
-    width: 76%;
-    left: 99%;
-  }
-  .mas-copy {
-    width: 100%;
-    max-width: 500px;
-    margin: 0 auto;
-  }
-  .mas-copy h1 {
-    font-size: min(22.5vw, 116px);
-    margin-left: 0.02em;
-    line-height: 1.02;
-  }
-  .mas-copy p {
-    font-size: clamp(17px, 3.8vw, 20px);
-    margin: 20px 0;
-    max-width: 26em;
-  }
-  .mas-finder {
-    width: 100%;
-    min-width: 0;
-  }
-  .mas-field {
-    height: 59px;
-    gap: 12px;
-  }
-  .mas-field button {
-    min-width: 45px;
-  }
-  .mas-options {
-    border: 1px solid #d5cfd7;
-  }
-  .mas-strip {
-    height: 66px;
-    margin: -1.35vw -8px;
-    transform: rotate(-2.25deg);
-  }
-  .mas-controls {
-    gap: 4px;
-    padding: 0 14px 0 2px;
-  }
-  .mas-controls::before {
-    width: 30px;
-  }
-  .mas-controls button {
-    width: 44px;
-    height: 44px;
-  }
-  .mas-controls svg {
-    width: 20px;
-    height: 20px;
-  }
-  .mas-names a {
-    font-size: 27px;
-    gap: 20px;
-    padding-left: 22px;
-  }
-  .mas-guide {
-    grid-template-columns: 1fr;
-    padding-block: 70px 58px;
-    gap: 60px;
-  }
-  .mas-guide h2 {
-    font-size: clamp(50px, 14vw, 82px);
-  }
-  .mas-member h3 {
-    font-size: 34px;
-  }
-  .mas-stamps {
-    max-width: 440px;
-    margin-inline: auto;
-  }
-  .mas-partner,
-  .mas-footer {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-  .mas-partner .mas-link,
-  .mas-colophon label {
-    margin-left: 0;
-  }
-  .mas-footer {
-    gap: 20px;
-    padding-block: 44px 28px;
-  }
-  .mas-footer nav {
-    flex-direction: column;
-  }
-  .mas-colophon {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-}
-@media (max-width: 365px) {
-  .mas-nav {
-    gap: 2px;
-  }
-  .mas-nav .mas-map-link svg {
-    display: none;
-  }
-  .mas-nav .mas-map-link {
-    padding-inline: 13px;
-  }
-  .mas-copy p {
-    font-size: 16px;
-  }
-  .mas-city {
-    right: -24%;
-  }
-  .mas-nav .mas-brand {
-    width: 111px;
-  }
-}
-
 .mas-article {
   --background: 42 45% 99%;
   --foreground: 285 12% 9%;
@@ -900,4 +902,366 @@
 .mas-article input:not([type="checkbox"]),
 .mas-article textarea {
   background: #fffdf9;
+}
+@media (min-width: 1600px) {
+  .mas-heading {
+    padding-block: 50px;
+  }
+  .mas-sharing {
+    padding-inline: 100px;
+  }
+}
+@media (max-width: 1060px) {
+  .mas-site {
+    --edge: 4.7vw;
+  }
+  .mas-cover {
+    grid-template-columns: 47% 53%;
+  }
+  .mas-actions {
+    gap: 16px;
+  }
+  .mas-actions .mas-link {
+    padding-inline: 1.15em;
+  }
+  .mas-actions .mas-inline {
+    gap: 0.35em;
+  }
+  .mas-actions .mas-link,
+  .mas-actions .mas-inline {
+    font-size: 14px;
+  }
+  .mas-modes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .mas-model {
+    width: min(65%, 264px);
+  }
+  .mas-directory h2 {
+    font-size: 6.5vw;
+  }
+  .mas-discover {
+    grid-template-columns: 46% 50%;
+  }
+  .mas-step p {
+    min-height: 7.5em;
+  }
+  .mas-beta {
+    font-size: 14px;
+  }
+  .mas-help h2 {
+    font-size: 6vw;
+  }
+  .mas-footer {
+    padding-top: 48px;
+    gap: 24px;
+  }
+}
+@media (max-width: 850px) {
+  .mas-nav {
+    gap: 12px;
+  }
+  .mas-nav .mas-map-link {
+    margin-left: auto;
+  }
+  .mas-menu {
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    width: 44px;
+    margin-right: -10px;
+  }
+  .mas-nav nav {
+    display: none;
+  }
+  .mas-nav nav[data-open="true"] {
+    display: grid;
+    position: absolute;
+    inset: auto 0 0;
+    transform: translateY(100%);
+    gap: 0;
+    padding: 0 var(--edge) 18px;
+    background: var(--paper);
+    box-shadow: 0 12px 12px #23112a0c;
+  }
+  .mas-nav nav a {
+    min-height: 52px;
+    border-top: 1px solid #21192d24;
+  }
+  .mas-cover-art {
+    width: 105%;
+    margin-inline-start: 0;
+  }
+  .mas-heading p {
+    font-size: 16px;
+  }
+  .mas-actions {
+    gap: 5px 15px;
+  }
+  .mas-actions .mas-inline {
+    min-height: 40px;
+  }
+  .mas-heading h1 {
+    margin-top: 0.32em;
+    margin-bottom: 0.5em;
+  }
+  .mas-stage small {
+    font-size: 12px;
+  }
+  .mas-colophon label {
+    margin-left: 0;
+  }
+  .mas-sharing {
+    padding-left: 34px;
+  }
+  .mas-group-controls {
+    gap: 15px;
+  }
+  .mas-index {
+    column-gap: 4vw;
+  }
+  .mas-index a {
+    gap: 0.65em;
+  }
+  .mas-index small {
+    font-size: 12px;
+  }
+  .mas-help {
+    grid-template-columns: 32% 62%;
+  }
+  .mas-help h2 {
+    font-size: 6.4vw;
+  }
+}
+@media (max-width: 720px) {
+  .mas-site {
+    --edge: 5.4vw;
+    --space: 64px;
+  }
+  .mas-nav {
+    height: 74px;
+    gap: 2.4vw;
+  }
+  .mas-nav .mas-brand {
+    width: clamp(113px, 34vw, 165px);
+  }
+  .mas-nav .mas-map-link {
+    min-height: 42px;
+    font-size: 14px;
+    gap: 7px;
+    padding: 0.7rem 1rem;
+  }
+  .mas-cover {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    padding-top: 24px;
+    padding-bottom: 66px;
+  }
+  .mas-heading {
+    padding-block: 0;
+  }
+  .mas-place {
+    font-size: clamp(11px, 2.7vw, 15px);
+    letter-spacing: 0.1em;
+    gap: 6px;
+  }
+  .mas-place svg {
+    width: 17px;
+  }
+  .mas-heading h1 {
+    font-size: min(18.9vw, 108px);
+    margin-top: 0.22em;
+    margin-bottom: 0.43em;
+  }
+  .mas-heading p {
+    font-size: clamp(16px, 3.8vw, 20px);
+    max-width: 30em;
+  }
+  .mas-actions {
+    gap: 18px;
+    margin-top: 20px;
+  }
+  .mas-actions .mas-link {
+    padding: 0.95em 1.24em;
+  }
+  .mas-cover-art {
+    align-self: center;
+    width: min(99%, 470px);
+    margin: 26px 0 0;
+  }
+  .mas-handset {
+    width: 32%;
+    left: 33%;
+  }
+  .mas-sample {
+    font-size: clamp(7px, 2vw, 10px);
+  }
+  .mas-cover-art::before {
+    inset: -3% -1% -9%;
+  }
+  .mas-discover,
+  .mas-help,
+  .mas-jump {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .mas-discover {
+    padding-top: 44px;
+  }
+  .mas-feature-copy h2 {
+    font-size: clamp(52px, 11.6vw, 72px);
+    margin-bottom: 0.49em;
+  }
+  .mas-modes button {
+    min-height: 44px;
+    padding: 0.63em 1em;
+    font-size: 15px;
+  }
+  .mas-step {
+    margin: 28px 0 18px;
+  }
+  .mas-step h3 {
+    font-size: 23px;
+  }
+  .mas-step p {
+    font-size: 16px;
+    margin-top: 0.7em;
+    min-height: 6em;
+  }
+  .mas-model {
+    width: min(58vw, 233px);
+  }
+  .mas-burst {
+    width: min(110%, 460px);
+  }
+  .mas-stage {
+    margin-top: 36px;
+  }
+  .mas-directory-head {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .mas-directory h2 {
+    font-size: clamp(48px, 12.5vw, 72px);
+  }
+  .mas-finder {
+    width: 100%;
+    min-width: 0;
+  }
+  .mas-field {
+    height: 56px;
+    padding: 5px 5px 5px 17px;
+  }
+  .mas-options {
+    font-size: 15px;
+  }
+  .mas-directory > p {
+    font-size: 15px;
+  }
+  .mas-index {
+    margin-top: 24px;
+    display: block;
+  }
+  .mas-index a {
+    padding: 0.7rem 0;
+    font-size: 17px;
+  }
+  .mas-index a span {
+    width: 2.3em;
+    height: 2.3em;
+  }
+  .mas-group-controls {
+    margin-top: 24px;
+    gap: 0 15px;
+  }
+  .mas-group-controls .mas-inline {
+    font-size: 14px;
+    gap: 5px;
+  }
+  .mas-group-controls svg {
+    width: 19px;
+  }
+  .mas-photo {
+    aspect-ratio: 1.25;
+  }
+  .mas-sharing {
+    padding: 48px var(--edge);
+  }
+  .mas-sharing h2 {
+    font-size: clamp(48px, 11.3vw, 72px);
+  }
+  .mas-sharing p {
+    font-size: 16px;
+  }
+  .mas-member {
+    padding-top: 28px;
+    margin-top: 32px;
+  }
+  .mas-help h2 {
+    font-size: clamp(52px, 12vw, 76px);
+  }
+  .mas-help h2 em {
+    display: inline-block;
+  }
+  .mas-help .mas-inline {
+    margin: 18px 0 25px;
+  }
+  .mas-footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .mas-footer nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 20px;
+  }
+  .mas-footer nav a {
+    font-size: 14px;
+  }
+  .mas-colophon {
+    display: grid;
+    gap: 0;
+  }
+  .mas-colophon :is(a, label) {
+    min-height: 36px;
+  }
+  .mas-article h1 {
+    font-size: clamp(37px, 9vw, 54px);
+  }
+}
+@media (max-width: 380px) {
+  .mas-nav .mas-map-link {
+    padding: 0.72rem 0.95rem;
+    font-size: 13px;
+  }
+  .mas-map-link svg,
+  .mas-actions .mas-inline svg {
+    display: none;
+  }
+  .mas-actions {
+    gap: 12px;
+  }
+  .mas-actions .mas-link,
+  .mas-actions .mas-inline {
+    font-size: 13px;
+  }
+  .mas-index a {
+    font-size: 16px;
+  }
+  .mas-nav .mas-brand {
+    width: 32vw;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.mas-cover) {
+    scroll-behavior: smooth;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mas-site * {
+    transition: none !important;
+  }
 }

@@ -1,127 +1,156 @@
-import { useEffect, useRef } from "react"
 import { formatDistance } from "date-fns"
 import { fr } from "date-fns/locale"
-import { Check } from "lucide-react"
+import {
+  ArrowUpRight,
+  ChevronRight,
+  Clock3,
+  Footprints,
+  MapPinPlus,
+  Radio,
+  UsersRound,
+} from "lucide-react"
 
-import type { FreshnessPolicy, PublicGroup } from "@omasla/convex"
-import { positionClock, positionFreshness } from "@omasla/convex"
+import type { Entry } from "./explorer"
 
-interface GroupCardProps {
-  group: PublicGroup
-  policy: FreshnessPolicy | null
-  now: number
-  isSelected: boolean
-  onClick: () => void
+function Monogram({ entry }: { entry: Entry }) {
+  return (
+    <span aria-hidden="true" className="om-initials" data-color={entry.color}>
+      {entry.initials}
+    </span>
+  )
+}
+
+export function GroupRow({
+  entry,
+  onSelect,
+}: {
+  entry: Entry
+  onSelect: (button: HTMLButtonElement) => void
+}) {
+  return (
+    <button
+      className="om-row"
+      type="button"
+      onClick={(event) => onSelect(event.currentTarget)}
+    >
+      <Monogram entry={entry} />
+      <span className="om-name">
+        <strong>{entry.group.title}</strong>
+        {entry.point || entry.group.live ? (
+          <span className="om-summary" data-live={entry.live}>
+            {entry.live && <Radio size={14} aria-hidden="true" />}
+            {entry.status}
+            {entry.point && " · " + entry.time.toLocaleLowerCase("fr")}
+          </span>
+        ) : (
+          <span className="sr-only">{entry.status}</span>
+        )}
+      </span>
+      <ChevronRight className="om-next" aria-hidden="true" size={19} />
+    </button>
+  )
 }
 
 export function GroupCard({
-  group,
-  policy,
+  entry,
   now,
-  isSelected,
-  onClick,
-}: GroupCardProps) {
-  const card = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    if (!isSelected) return
-    const frame = requestAnimationFrame(() =>
-      card.current?.scrollIntoView({ block: "nearest" }),
-    )
-    return () => cancelAnimationFrame(frame)
-  }, [isSelected])
-
-  const position = group.position
-  const freshness = positionFreshness(position, policy, now)
-  const canNavigate =
-    position && (freshness === "recent" || freshness === "aging")
-  const source =
-    position?.source === "community"
-      ? "Observation publique"
-      : position?.source === "referent"
-        ? "Position du référent"
-        : "Position historique"
+  onObserve,
+}: {
+  entry: Entry
+  now: number
+  onObserve: () => void
+}) {
+  const { group, point, status, time, source, live, freshness } = entry
+  const { position } = group
   return (
-    <div
-      ref={card}
-      className={
-        isSelected
-          ? "bg-[#c6b4ff]/35 shadow-[inset_4px_0_#c6b4ff] dark:bg-[#c6b4ff]/15"
-          : "hover:bg-current/5"
-      }
-    >
-      <button
-        type="button"
-        className="block min-h-12 w-full px-5 py-3 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#5120b1] dark:focus-visible:outline-[#c6b4ff]"
-        onClick={onClick}
-        aria-pressed={isSelected}
-      >
-        <span className="flex items-center justify-between gap-2">
-          <span className="flex items-center gap-2 font-bold [overflow-wrap:anywhere]">
-            {isSelected && (
-              <Check
-                aria-hidden="true"
-                size={16}
-                className="shrink-0 text-[#5120b1] dark:text-[#c6b4ff]"
-              />
-            )}
-            {group.title}
+    <article className="om-detail" aria-labelledby="om-title">
+      <div className="om-identity">
+        <Monogram entry={entry} />
+        <div>
+          <h2 id="om-title">{group.title}</h2>
+          <span
+            className="om-state"
+            data-live={live}
+            data-old={freshness === "aging"}
+          >
+            {live && <Radio aria-hidden="true" size={16} />}
+            {status}
           </span>
-          {group.live && (
-            <span className="shrink-0 rounded-full bg-[#c6b4ff] px-2 py-0.5 text-xs font-bold text-[#161318]">
-              En direct
-            </span>
-          )}
-        </span>
-        {position ? (
-          <span className="mt-1 block text-xs leading-5 text-current/80">
-            {source} ·{" "}
-            {position.timestampBasis === "received"
-              ? "reçue à "
-              : "observée à "}
-            <time
-              dateTime={new Date(
-                position.observedAt ?? position.receivedAt,
-              ).toISOString()}
-            >
-              {positionClock(position)}
-            </time>
-            {" · "}
-            {formatDistance(position.observedAt ?? position.receivedAt, now, {
-              addSuffix: true,
-              locale: fr,
-            })}
-            {freshness === "aging" && (
-              <span className="block text-amber-800 dark:text-amber-300">
-                Position ancienne
+        </div>
+      </div>
+      {position && (
+        <dl>
+          <div>
+            <dt>
+              <UsersRound size={17} aria-hidden="true" /> Source
+            </dt>
+            <dd>{source}</dd>
+          </div>
+          <div>
+            <dt>
+              <Clock3 size={17} aria-hidden="true" />
+              Dernière position
+            </dt>
+            <dd>
+              <time
+                dateTime={new Date(
+                  position.observedAt ?? position.receivedAt,
+                ).toISOString()}
+              >
+                {time}
+              </time>
+              <span>
+                {formatDistance(
+                  position.observedAt ?? position.receivedAt,
+                  now,
+                  { addSuffix: true, locale: fr },
+                )}
               </span>
-            )}
-            {freshness === "hidden" && (
-              <span className="block">
-                Position trop ancienne pour la carte
-              </span>
-            )}
-            {freshness === "unconfigured" && (
-              <span className="block">Fraîcheur non disponible</span>
-            )}
-          </span>
-        ) : (
-          <span className="mt-1 block text-xs text-current/75">
-            {group.live
-              ? "En attente de position du référent"
-              : "Aucune position disponible"}
-          </span>
-        )}
-      </button>
-      {canNavigate && (
-        <a
-          className="mx-5 mb-3 inline-block text-sm font-semibold text-[#5120b1] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 dark:text-[#c6b4ff]"
-          href={`https://www.google.com/maps/dir/?api=1&destination=${position.latitude},${position.longitude}&travelmode=walking`}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Rejoindre le dernier point connu
-        </a>
+            </dd>
+          </div>
+        </dl>
       )}
-    </div>
+      {point && (
+        <>
+          <a
+            className="om-walk"
+            href={`https://www.google.com/maps/dir/?api=1&destination=${point.latitude},${point.longitude}&travelmode=walking`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Footprints size={21} aria-hidden="true" /> Y aller à pied{" "}
+            <ArrowUpRight size={18} aria-hidden="true" />
+          </a>
+          <p>
+            Le groupe a pu avancer depuis ce dernier point
+            {freshness === "aging" ? ", déjà ancien." : "."}
+          </p>
+        </>
+      )}
+      {!point && (
+        <p>
+          {freshness === "hidden"
+            ? "On a retiré le repère pour ne pas t’envoyer au mauvais endroit."
+            : "Le repère apparaîtra sur la carte dès qu’une position récente sera disponible."}
+        </p>
+      )}
+      {group.canObserve && !group.live ? (
+        <button
+          type="button"
+          className="om-observe"
+          data-primary={!point}
+          aria-haspopup="dialog"
+          onClick={onObserve}
+        >
+          <MapPinPlus aria-hidden="true" size={20} /> Je le vois ici
+        </button>
+      ) : (
+        <p>
+          {group.live
+            ? "Pendant le direct, seul un membre du groupe peut partager sa position."
+            : "Le partage de position est indisponible pour ce groupe."}
+        </p>
+      )}
+    </article>
   )
 }
