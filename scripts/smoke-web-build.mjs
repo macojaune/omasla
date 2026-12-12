@@ -70,7 +70,6 @@ try {
     "/map?groupe=inconnu",
     "/map?declaration=1",
     "/login",
-    "/admin",
     "/contact",
     "/suppression-de-compte",
     "/mentions-legales",
@@ -104,9 +103,7 @@ try {
       assert.match(body, /aria-label="Filtrer les groupes"/)
       assert.match(body, /aria-label="Ajouter une position"/)
       assert.match(body, /aria-label="Carte des groupes"/)
-    } else if (path === "/admin")
-      assert.match(await page.text(), /Connexion requise/)
-    else if (
+    } else if (
       path === "/contact" ||
       path === "/suppression-de-compte" ||
       path === "/politique-de-confidentialite" ||
@@ -149,12 +146,27 @@ try {
     } else await file.body?.cancel()
   }
   await request("/page-introuvable-qa", 404)
-  const providers = await request("/api/auth/providers", 200)
-  assert.equal(
-    providers.headers.get("content-type")?.split(";")[0],
-    "application/json",
-  )
-  await request("/api/auth/session", 200)
+
+  // Use the web client's sign-in link to check the server's auth mode independently.
+  const admin = await request("/admin", 200)
+  assert.match(admin.headers.get("content-type") ?? "", /^text\/html/)
+  const html = await admin.text()
+  assert.match(html, /Connexion requise/)
+  const clerk = html.includes('href="/login?callbackUrl=/admin"')
+  const authJs = html.includes('href="/api/auth/signin?callbackUrl=/admin"')
+  assert.notEqual(clerk, authJs, "Expected exactly one sign-in link on /admin")
+
+  if (clerk) {
+    await request("/api/auth/providers", 410)
+    await request("/api/auth/session", 410)
+  } else {
+    const providers = await request("/api/auth/providers", 200)
+    assert.equal(
+      providers.headers.get("content-type")?.split(";")[0],
+      "application/json",
+    )
+    await request("/api/auth/session", 200)
+  }
   const jwks = await request("/api/auth/jwks", 200)
   assert.ok((await jwks.json()).keys.length > 0)
 
@@ -163,7 +175,7 @@ try {
     headers: { "Content-Type": "application/json" },
     body: "{}",
   }
-  await request("/api/auth/convex-token", 403, jsonPost)
+  await request("/api/auth/convex-token", clerk ? 401 : 403, jsonPost)
   await request("/api/auth/convex-token", 401, {
     ...jsonPost,
     headers: {
@@ -171,7 +183,7 @@ try {
       Origin: existingOrigin ? new URL(origin).origin : smokeIssuer,
     },
   })
-  await request("/api/auth/native/exchange", 400, jsonPost)
+  await request("/api/auth/native/exchange", clerk ? 410 : 400, jsonPost)
   await request("/api/auth/native/logout", 401, jsonPost)
   await request("/api/trpc/auth.getSession", 200)
   await request("/api/trpc/auth.getSecretMessage", 401)
