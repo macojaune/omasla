@@ -15,13 +15,21 @@ import {
   Wifi,
 } from "lucide-react"
 
-export type Preview = "map" | "tonight" | "favorites" | "add"
+const tabs = [
+  { screen: "map", label: "Carte", icon: Map },
+  { screen: "tonight", label: "Ce soir", icon: Moon },
+  { screen: "add", label: "Signaler", icon: Plus },
+  { screen: "favorites", label: "Groupes", icon: UsersRound },
+  { screen: "me", label: "Moi", icon: UserRound },
+] as const
+
+export type Preview = (typeof tabs)[number]["screen"]
 
 // Example outing for the illustrated phone only. Never feed these into the public catalog.
 const example = [
   ["AKIYO", "En direct", "A"],
-  ["MAS A WOBÈ", "Vu il y a 2 min", "MW"],
-  ["VOUKOUM", "Vu il y a 4 min", "V"],
+  ["MAS A WOBÈ", "Vu il y a 2 min", "MW", "19:40"],
+  ["VOUKOUM", "Vu il y a 4 min", "V", "19:38"],
 ] as const
 
 function PreviewList({ favorites }: { favorites: boolean }) {
@@ -108,43 +116,84 @@ function PreviewMap({ add }: { add: boolean }) {
   )
 }
 
-export function AppPreview({ screen }: { screen: Preview }) {
+function PreviewProfile() {
   return (
-    <div className="demo-phone" aria-hidden="true">
+    <div className="demo-list demo-profile">
+      <strong>Moi</strong>
+      <b>
+        <UserRound /> Mon compte
+      </b>
+      <p>Camille</p>
+      <b>
+        <MapPin /> Mes ajouts
+      </b>
+      {example.map(([name, , initials, observedAt]) =>
+        observedAt ? (
+          <div className="demo-row" key={name}>
+            <i>{initials}</i> {name} <time>{observedAt}</time>
+          </div>
+        ) : null,
+      )}
+    </div>
+  )
+}
+
+interface AppPreviewProps {
+  screen: Preview
+  onScreenChange?: (screen: Preview) => void
+}
+
+export function AppPreview({ screen, onScreenChange }: AppPreviewProps) {
+  return (
+    <div className="demo-phone" aria-hidden={!onScreenChange}>
       <div className="demo-glass">
-        <div className="demo-bar">
+        <div className="demo-bar" aria-hidden="true">
           19:42 <i />
           <Signal />
           <Wifi />
           <BatteryFull />
         </div>
-        <div className="demo-display" key={screen}>
+        <div className="demo-display" key={screen} aria-hidden="true">
           {screen === "map" || screen === "add" ? (
             <PreviewMap add={screen === "add"} />
+          ) : screen === "me" ? (
+            <PreviewProfile />
           ) : (
             <PreviewList favorites={screen === "favorites"} />
           )}
         </div>
-        <div className="demo-tabs" data-screen={screen}>
-          <span>
-            <Map />
-            Carte
-          </span>
-          <span>
-            <Moon />
-            Ce soir
-          </span>
-          <span>
-            <Plus />
-          </span>
-          <span>
-            <UsersRound />
-            Groupes
-          </span>
-          <span>
-            <UserRound />
-            Moi
-          </span>
+        <div
+          className="demo-tabs"
+          role={onScreenChange ? "group" : undefined}
+          aria-label={onScreenChange ? "Navigation dans la démo" : undefined}
+        >
+          {tabs.map(({ screen: mode, label, icon: Icon }) => {
+            const content = (
+              <>
+                <Icon
+                  aria-hidden="true"
+                  className={mode === "add" ? "demo-plus" : undefined}
+                />
+                {mode !== "add" && label}
+              </>
+            )
+            return onScreenChange ? (
+              <button
+                key={mode}
+                type="button"
+                aria-label={mode === "add" ? label : undefined}
+                aria-pressed={screen === mode}
+                aria-controls="appli-exemple"
+                onClick={() => onScreenChange(mode)}
+              >
+                {content}
+              </button>
+            ) : (
+              <span key={mode} data-active={screen === mode}>
+                {content}
+              </span>
+            )
+          })}
         </div>
       </div>
     </div>
