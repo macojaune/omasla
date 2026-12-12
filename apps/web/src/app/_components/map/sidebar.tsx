@@ -61,7 +61,7 @@ export function Sidebar({
   const toggle = useRef<HTMLButtonElement>(null)
   const top = useRef<number | null>(null)
   const dragged = useRef(false)
-  const returnTo = useRef<HTMLButtonElement>(null)
+  const returnTo = useRef<HTMLButtonElement | HTMLInputElement>(null)
   const wasSelected = useRef<string | undefined>(undefined)
   const open = panel !== "closed"
   const large = panel === "large"
@@ -188,8 +188,18 @@ export function Sidebar({
               onFocus={() => setPanel("large")}
               onChange={(event) => onQuery(event.target.value)}
               onKeyDown={(event) => {
-                if (event.key === "Enter" && visible.length === 1 && visible[0])
+                if (event.nativeEvent.isComposing) return
+                if (
+                  event.key === "Enter" &&
+                  visible.length === 1 &&
+                  visible[0]
+                ) {
+                  // The detail moves focus to Back. Do not activate it with the same Enter.
+                  event.preventDefault()
+                  returnTo.current = event.currentTarget
                   onGroupSelect(visible[0].group.id)
+                  return
+                }
                 if (event.key === "ArrowDown") {
                   event.preventDefault()
                   directory.current?.querySelector("button")?.focus()
