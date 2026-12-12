@@ -85,16 +85,37 @@
   --mas-paper: #faf6ea;
 }
 .mas-brand {
+  --omasla-o: #eb3919;
+  --omasla-mas: #361097;
+  --omasla-la: #eb3919;
+  --omasla-encre: #ffca04;
+  container-type: inline-size;
   display: inline-flex;
-  width: 140px;
+  align-items: center;
   max-width: 100%;
   min-height: 44px;
-  align-items: center;
-  color: var(--mas-paper);
 }
-.mas-brand img {
+.mas-footer .mas-brand,
+.dark .om-navigation .mas-brand {
+  --omasla-o: #ffca04;
+  --omasla-mas: #fff0d0;
+  --omasla-la: #ffca04;
+  --omasla-encre: #ff3919;
+}
+.mas-brand svg {
   width: 100%;
   height: auto;
+}
+.mas-brand .mas-carre {
+  display: none;
+}
+@container (max-width: 80px) {
+  .mas-brand .mas-carre {
+    display: block;
+  }
+  .mas-brand .mas-bascule {
+    display: none;
+  }
 }
 .mas-brand:focus-visible {
   outline: 3px solid var(--mas-lilac);

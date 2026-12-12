@@ -4,9 +4,11 @@ Le site donne accès à la carte depuis le premier écran et présente les usage
 
 ## Identité
 
-Le masque forme la pointe d’un repère. Les lettres sont dessinées en courbes. Les sources SVG et les polices accompagnées de leurs licences sont dans `public/mas`.
+Le nom se lit O · MAS · LA. Garder les trois lettres de MAS côte à côte. Les deux dessins vectoriels dans `public/mas` fonctionnent sans police.
 
-- Sur fond crème, utiliser `logotype-jour.svg` ou `signe.svg`. Sur fond sombre, employer `logotype-nuit.svg` ou `signe-nuit.svg`. Garder les plumes dégagées.
+- Le **carré** (`carre.svg`) sert aux icônes et aux emplacements étroits. La **bascule** (`bascule.svg`) sert au pied de page, aux en-têtes assez larges et au visuel de partage. Le composant `MasBrand` choisit selon la largeur utile du lien.
+- Chaque dessin contient les groupes `o`, `mas` et `la`. La bascule possède aussi le groupe `encre` pour le décalage d’impression. Dans le site, ajuster `--omasla-o`, `--omasla-mas`, `--omasla-la` et `--omasla-encre` sur le lien. Utiliser `none` pour masquer le décalage. Dans le SVG autonome, modifier les attributs `fill` des groupes parents.
+- Sur violet `#361097`, le O et le LA sont jaunes `#FFCA04`, le MAS est crème `#FFF0D0`. Sur papier, le violet et le vermillon assurent le contraste. Réserver le grain aux grandes reproductions.
 - Anton sert aux grands titres, Yellowtail aux mots manuscrits et DM Sans aux textes et aux commandes. Les polices sont locales.
 - Le texte encre `#1C1622` et le papier `#FDF7EB` composent l’affiche. Les actions principales utilisent le violet `#5520D9` sur papier et le jaune `#FFD136` sur fond coloré. Le vermillon `#F4441E` souligne le titre.
 

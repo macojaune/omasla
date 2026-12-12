@@ -97,16 +97,11 @@
   font-weight: 700;
   letter-spacing: -0.02em;
 }
-.om-navigation .om-brand {
-  width: 184px;
+.om-navigation .mas-brand {
+  width: 128px;
   height: 56px;
-  padding: 6px 19px;
-  background: #fff9ec;
+  padding: 0 15px;
   margin-right: auto;
-}
-.om-brand img {
-  width: 100%;
-  height: auto;
 }
 .om-navigation .om-theme {
   width: 50px;
@@ -638,10 +633,11 @@
     min-height: 44px;
     font-size: 15px;
   }
-  .om-navigation .om-brand {
-    width: min(40vw, 155px);
+  .om-navigation .mas-brand {
+    width: 46px;
     height: 46px;
-    padding: 5px 13px;
+    padding: 4px;
+    border-radius: 14px;
   }
   .om-navigation .om-theme {
     width: 44px;
@@ -764,10 +760,6 @@
   .om-navigation .om-add {
     padding-inline: 10px;
     font-size: 14px;
-  }
-  .om-navigation .om-brand {
-    padding: 5px 11px;
-    width: 117px;
   }
   .om-filters {
     gap: 2px;

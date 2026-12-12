@@ -81,10 +81,7 @@
 }
 .mas-nav .mas-brand {
   order: -2;
-}
-.mas-nav .mas-brand,
-.mas-footer .mas-brand {
-  width: clamp(152px, 13.3vw, 208px);
+  width: clamp(136px, 11vw, 188px);
 }
 .mas-nav nav {
   order: -1;
@@ -959,6 +956,9 @@
   background: var(--ink);
   color: var(--paper);
 }
+.mas-footer .mas-brand {
+  width: clamp(152px, 13.3vw, 208px);
+}
 .mas-footer nav {
   display: flex;
   flex-wrap: wrap;
@@ -1202,7 +1202,7 @@
     gap: 2.4vw;
   }
   .mas-nav .mas-brand {
-    width: clamp(113px, 34vw, 165px);
+    width: 120px;
   }
   .mas-nav .mas-map-link {
     min-height: 42px;
@@ -1399,6 +1399,9 @@
   }
 }
 @media (max-width: 410px) {
+  .mas-nav .mas-brand {
+    width: 56px;
+  }
   .mas-subscribe button {
     padding: 0 14px;
     font-size: 14px;
@@ -1431,9 +1434,6 @@
   }
   .mas-index a {
     font-size: 16px;
-  }
-  .mas-nav .mas-brand {
-    width: 32vw;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

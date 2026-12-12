@@ -40,6 +40,16 @@ async function request(path, expectedStatus, init) {
   return response
 }
 
+function checkBrand(body) {
+  assert.match(body, /aria-label="Omasla, accueil"/)
+  for (const logo of ["carre", "bascule"]) {
+    for (const part of ["o", "mas", "la"]) {
+      assert.ok(body.includes('href="/mas/' + logo + ".svg#" + part + '"'))
+    }
+  }
+  assert.match(body, /href="\/mas\/bascule\.svg#encre"/)
+}
+
 try {
   for (let attempt = 0; server && attempt < 20; attempt++) {
     try {
@@ -73,7 +83,9 @@ try {
       assert.match(body, /aria-label="Chercher un groupe"/)
       assert.match(body, /action="\/map"/)
       assert.match(body, /href="\/contact"/)
-      assert.match(body, /src="\/mas\/logotype-nuit.svg"/)
+      checkBrand(body)
+      assert.match(body, /href="\/mas\/icone\.svg"/)
+      assert.match(body, /href="\/mas\/apple-touch-icon\.png"/)
       assert.match(body, /id="appli-exemple"/)
       assert.match(body, /class="demo-credit">© OpenStreetMap/)
       assert.doesNotMatch(body, /Plan © OpenStreetMap/)
@@ -88,6 +100,7 @@ try {
       assert.doesNotMatch(body, /6740550162/)
     } else if (path.startsWith("/map")) {
       const body = await page.text()
+      checkBrand(body)
       assert.match(body, /aria-label="Filtrer les groupes"/)
       assert.match(body, /aria-label="Ajouter une position"/)
       assert.match(body, /aria-label="Carte des groupes"/)
@@ -100,6 +113,7 @@ try {
       path === "/mentions-legales"
     ) {
       const body = await page.text()
+      checkBrand(body)
       assert.doesNotMatch(
         body,
         /shopify|mailto:|@marvinl\.com|@omasla\.fr|INSÉRER/i,
@@ -116,13 +130,23 @@ try {
     "pointe-a-pitre.svg",
     "carnaval-2023-mco03907.webp",
     "carnaval-2023-mco03907-768.webp",
-    "logotype-jour.svg",
+    "carre.svg",
+    "bascule.svg",
+    "icone.svg",
+    "apple-touch-icon.png",
+    "partage.png",
     "dm-sans.woff2",
     "yellowtail.woff2",
   ]) {
     const file = await request("/mas/" + asset, 200)
     assert.match(file.headers.get("content-type") ?? "", /^(image|font)\//)
-    await file.body?.cancel()
+    if (asset === "carre.svg" || asset === "bascule.svg") {
+      const logo = await file.text()
+      for (const part of ["o", "mas", "la"]) {
+        assert.ok(logo.includes('id="' + part + '"'), asset + "#" + part)
+      }
+      if (asset === "bascule.svg") assert.match(logo, /id="encre"/)
+    } else await file.body?.cancel()
   }
   await request("/page-introuvable-qa", 404)
   const providers = await request("/api/auth/providers", 200)
