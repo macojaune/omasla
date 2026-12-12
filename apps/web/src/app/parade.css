@@ -1430,6 +1430,10 @@
   html:has(.mas-cover) {
     scroll-behavior: smooth;
   }
+  /* A smooth hash jump can outlast the directory loading above the form. */
+  html:has(#newsletter:target, #newsletter-confirmee:target) {
+    scroll-behavior: auto;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .mas-site * {
