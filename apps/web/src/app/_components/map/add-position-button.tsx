@@ -14,10 +14,11 @@ export function AddPositionButton({ catalog }: { catalog: CatalogState }) {
     <>
       <Button
         size="lg"
-        className="fixed bottom-0 left-0 w-full rounded-none bg-purple-600 py-8 text-white hover:bg-purple-700 lg:relative lg:mt-auto lg:w-auto lg:rounded-sm lg:py-0"
+        className="h-12 w-full rounded-full bg-[#c6b4ff] px-3 font-bold text-[#161318] shadow-none hover:bg-[#d5c9ff] focus-visible:ring-2 focus-visible:ring-[#5120b1] focus-visible:ring-offset-2 dark:focus-visible:ring-[#faf6ea] dark:focus-visible:ring-offset-[#1e1b21]"
         onClick={() => setDialogOpen(true)}
       >
-        <MapPin className="mr-2 h-5 w-5" /> Ajouter une position
+        <MapPin aria-hidden="true" className="mr-2 h-5 w-5" /> Ajouter une
+        position
       </Button>
       <AddPositionDialog
         isOpen={isDialogOpen}

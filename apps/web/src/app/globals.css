@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./parade.css";
 @source "../../../../packages/ui/src";
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -23,7 +24,6 @@
   --color-card: hsl(var(--card));
   --color-card-foreground: hsl(var(--card-foreground));
 }
-
 
 @layer base {
   :root {
@@ -70,4 +70,37 @@
     --input: 240 3.7% 15.9%;
     --ring: 240 4.9% 83.9%;
   }
+}
+
+@font-face {
+  font-family: "Mas Display";
+  src: url("/mas/anton-latin.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Mas Marker";
+  src: url("/mas/permanent-marker-latin.woff2") format("woff2");
+  font-display: swap;
+}
+:root {
+  --mas-red: #ff5034;
+  --mas-lilac: #c6b4ff;
+  --mas-ink: #131116;
+  --mas-paper: #faf6ea;
+}
+.mas-brand {
+  display: inline-flex;
+  width: 140px;
+  max-width: 100%;
+  min-height: 44px;
+  align-items: center;
+  color: var(--mas-paper);
+}
+.mas-brand img {
+  width: 100%;
+  height: auto;
+}
+.mas-brand:focus-visible {
+  outline: 3px solid var(--mas-lilac);
+  outline-offset: 3px;
 }
