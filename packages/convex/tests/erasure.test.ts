@@ -5,6 +5,7 @@ import { api, internal } from "../convex/_generated/api"
 import { ERASED_TOKEN } from "../convex/erasure"
 import schema from "../convex/schema"
 
+const firstPage = { paginationOpts: { numItems: 50, cursor: null } }
 const modules = import.meta.glob("../convex/**/!(*.test|auth.config)*.ts")
 const now = Date.UTC(2026, 11, 11)
 const issuer = "https://omasla.example.invalid"
@@ -30,8 +31,11 @@ async function setup() {
   const id = await user.mutation(api.accounts.ensure, {})
   const peerId = await peer.mutation(api.accounts.ensure, {})
   await t.run((ctx) => ctx.db.patch(adminId, { role: "admin" }))
-  await user.mutation(api.contact.requestDeletion, { confirmed: true })
-  const [request] = await admin.query(api.contact.inbox, {})
+  await user.mutation(api.contact.requestDeletion, {
+    confirmed: true,
+    expectedSubject: subject.subject,
+  })
+  const [request] = (await admin.query(api.contact.inbox, firstPage)).page
   if (!request) throw new Error("Missing test request")
   const input = {
     requestId: request.id,
@@ -273,11 +277,11 @@ describe("Effacement manuel d’un compte Clerk", () => {
       status: "account_missing",
       changed: false,
     })
-    expect(await admin.query(api.contact.inbox, {})).toMatchObject([
-      { identity: null },
-    ])
+    expect(
+      (await admin.query(api.contact.inbox, firstPage)).page,
+    ).toMatchObject([{ identity: null }])
     await admin.mutation(api.contact.close, { id: input.requestId })
-    expect(await admin.query(api.contact.inbox, {})).toEqual([])
+    expect((await admin.query(api.contact.inbox, firstPage)).page).toEqual([])
   })
 
   it("préserve le nouveau diffuseur et ses points après passation, annule une passation vers le compte supprimé", async () => {

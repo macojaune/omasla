@@ -9,7 +9,7 @@ description: "Comment Omasla utilise ta position et tes données, et comment exe
 ## Quand Omasla utilise ta position
 
 - **Me situer sur la carte.** À ta demande, ton appareil utilise ta position pour centrer la carte. Cette action ne publie aucun point pour un groupe. Si tu ouvres un itinéraire, l’application de navigation que tu choisis reçoit le point de destination.
-- **Ajouter une position.** Lorsque tu confirmes que tu vois passer un groupe, Omasla enregistre ton compte, le groupe, le point GPS, l’heure et, si elle est disponible, la précision du relevé. Cette action ne lance aucun suivi continu.
+- **Ajouter une position.** Lorsque tu confirmes que tu vois passer un groupe, Omasla enregistre ton compte, le groupe, le point GPS et l’heure. Cette action ne lance aucun suivi continu.
 - **Diffuser pour mon groupe.** Seuls les membres habilités peuvent démarrer une diffusion. Omasla recueille et transmet alors des positions précises, même en arrière-plan et écran verrouillé. La date, la précision et la vitesse disponibles servent à vérifier les relevés. Un identifiant d’installation et une session permettent de reconnaître le téléphone autorisé et de refuser les envois tardifs.
 
 Tu peux arrêter la diffusion dans l’application et retirer l’autorisation dans les réglages du téléphone. La permanence peut arrêter un direct ou retirer un signalement. En cas de perte de réseau, le téléphone peut prendre connaissance d’un arrêt à distance seulement à la reconnexion.
@@ -36,4 +36,4 @@ Le compte et les habilitations sont utiles tant que ton compte reste ouvert. Pou
 
 Tu peux demander l’accès à tes données, leur rectification, leur effacement, leur portabilité ou la limitation de leur traitement, et t’opposer aux traitements qui le permettent. [Écris à MarvinL.com](/contact) pour ces demandes. Une vérification d’identité peut être nécessaire. Tu peux aussi [saisir la CNIL](https://www.cnil.fr/fr/plaintes).
 
-Pour [supprimer ton compte Omasla](/suppression-de-compte), confirme ta demande sur le site ou dans l’onglet **Moi** de l’application.
+Pour [supprimer ton compte Omasla](/suppression-de-compte), confirme ta demande sur le site ou dans l’onglet **Moi** de l’application. MarvinL.com supprimera ton compte et te le confirmera sous 7 jours.

@@ -1,10 +1,15 @@
 "use client"
 
 import type { FormEvent, ReactNode } from "react"
-import { useEffect, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { Link } from "@tanstack/react-router"
 import { ConvexHttpClient } from "convex/browser"
-import { useConvexAuth, useConvexConnectionState, useQuery } from "convex/react"
+import {
+  useConvexAuth,
+  useConvexConnectionState,
+  usePaginatedQuery,
+  useQuery,
+} from "convex/react"
 
 import type { Id, TrackingPolicy } from "@omasla/convex"
 import { api } from "@omasla/convex"
@@ -136,6 +141,32 @@ export function OperationsConsole({ signedIn }: { signedIn: boolean }) {
   )
 }
 
+function useAccountDirectory() {
+  const directory = useQuery(api.administration.readAdminDirectory, {})
+  return useMemo(() => {
+    if (!directory) return undefined
+    // Clerk accounts can all have the same default name. Extend the local
+    // reference on collision without including an email or provider identity.
+    const ids = [...new Set(directory.accounts.map(({ id }) => id))]
+    let length = 8
+    while (new Set(ids.map((id) => id.slice(-length))).size < ids.length)
+      length++
+    const labels = new Map(
+      directory.accounts.map(({ id, displayName }) => {
+        const name = /@|clerk:|user_/i.test(displayName)
+          ? "Compte"
+          : displayName
+        return [id, `${name} · ${id.slice(-length)}`] as const
+      }),
+    )
+    return {
+      ...directory,
+      label: (id: Id<"accounts">) =>
+        labels.get(id) ?? `Compte · ${id.slice(-length)}`,
+    }
+  }, [directory])
+}
+
 function Console({
   role,
   currentAccountId,
@@ -145,6 +176,7 @@ function Console({
 }) {
   const connection = useConvexConnectionState()
   const lives = useQuery(api.administration.overview, {})
+  const directory = useAccountDirectory()
   const { accessToken } = useBrowserAuth()
   const queue = useQuery(api.administration.moderationQueue, {})
   const [pending, setPending] = useState(false)
@@ -200,7 +232,8 @@ function Console({
               <div key={live.id} className="space-y-2 border-t pt-4">
                 <h3 className="font-semibold">{live.title}</h3>
                 <p className="text-sm">
-                  Référent actif : {live.emitterDisplayName}
+                  Référent actif :{" "}
+                  {directory?.label(live.emitterAccountId) ?? "Chargement…"}
                 </p>
                 <p className="text-muted-foreground text-sm">
                   Démarré le {date(live.startedAt)} · Fin maximale :{" "}
@@ -222,7 +255,7 @@ function Console({
                   onClick={() => {
                     if (
                       window.confirm(
-                        `Arrêter le live de ${live.title} ? Le référent devra en démarrer un nouveau.`,
+                        `Arrêter le live de ${live.title} ? ${directory?.label(live.emitterAccountId) ?? "Le référent"} devra en démarrer un nouveau.`,
                       )
                     )
                       void run(
@@ -303,8 +336,11 @@ function Console({
           ))}
         </ul>
       </Section>
-      {role === "admin" && <PrivateInbox disabled={disabled} run={run} />}
+      {role === "admin" && (
+        <PrivateInbox disabled={disabled} run={run} directory={directory} />
+      )}
       <Administration
+        directory={directory}
         canManageTeamRoles={role === "admin"}
         currentAccountId={currentAccountId}
         disabled={disabled}
@@ -330,17 +366,18 @@ type Run = (
 ) => Promise<void>
 
 function Administration({
+  directory,
   canManageTeamRoles,
   currentAccountId,
   disabled,
   run,
 }: {
+  directory: ReturnType<typeof useAccountDirectory>
   canManageTeamRoles: boolean
   currentAccountId: Id<"accounts">
   disabled: boolean
   run: Run
 }) {
-  const directory = useQuery(api.administration.readAdminDirectory, {})
   const storedPolicy = useQuery(api.administration.getPolicy, {})
   const [accountId, setAccountId] = useState<Id<"accounts"> | "">("")
   const [groupId, setGroupId] = useState<Id<"groups"> | "">("")
@@ -368,7 +405,7 @@ function Administration({
                   <option value="">Choisir un compte</option>
                   {directory.accounts.map((account) => (
                     <option key={account.id} value={account.id}>
-                      {account.displayName}
+                      {directory.label(account.id)}
                     </option>
                   ))}
                 </select>
@@ -414,12 +451,7 @@ function Administration({
                   className="flex flex-wrap items-center justify-between gap-3 py-3"
                 >
                   <span>
-                    {
-                      directory.accounts.find(
-                        (account) => account.id === grant.accountId,
-                      )?.displayName
-                    }{" "}
-                    ·{" "}
+                    {directory.label(grant.accountId)} ·{" "}
                     {
                       directory.groups.find(
                         (group) => group.id === grant.groupId,
@@ -432,7 +464,7 @@ function Administration({
                     onClick={() => {
                       if (
                         window.confirm(
-                          "Retirer cette habilitation ? Son live en cours sera arrêté.",
+                          `Retirer l’habilitation de ${directory.label(grant.accountId)} ? Son live en cours sera arrêté.`,
                         )
                       )
                         void run(
@@ -456,7 +488,7 @@ function Administration({
                 <div className="grid gap-3 sm:grid-cols-2">
                   {directory.accounts.map((account) => (
                     <label key={account.id} className="space-y-1">
-                      {account.displayName}
+                      {directory.label(account.id)}
                       <select
                         className={field}
                         value={account.role}
@@ -468,7 +500,7 @@ function Administration({
                             | "admin"
                           if (
                             window.confirm(
-                              `Changer le rôle de ${account.displayName} ?`,
+                              `Changer le rôle de ${directory.label(account.id)} ?`,
                             )
                           )
                             void run(
@@ -661,14 +693,32 @@ function PolicyForm({
   )
 }
 
-function PrivateInbox({ disabled, run }: { disabled: boolean; run: Run }) {
-  const requests = useQuery(api.contact.inbox, {})
+const inboxPageSize = 50
+
+function PrivateInbox({
+  disabled,
+  run,
+  directory,
+}: {
+  disabled: boolean
+  run: Run
+  directory: ReturnType<typeof useAccountDirectory>
+}) {
+  const {
+    results: requests,
+    status,
+    loadMore,
+  } = usePaginatedQuery(
+    api.contact.inbox,
+    {},
+    { initialNumItems: inboxPageSize },
+  )
   return (
     <div id="demandes">
       <Section title="Demandes privées">
-        {!requests ? (
-          <p>Chargement…</p>
-        ) : requests.length === 0 ? (
+        {status === "LoadingFirstPage" ? (
+          <p role="status">Chargement…</p>
+        ) : requests.length === 0 && status === "Exhausted" ? (
           <p>Aucune demande en attente.</p>
         ) : (
           <ul className="space-y-5">
@@ -689,14 +739,25 @@ function PrivateInbox({ disabled, run }: { disabled: boolean; run: Run }) {
                     <p className="whitespace-pre-wrap">{content.message}</p>
                   </>
                 ) : (
-                  <p>
-                    {identity
-                      ? "Compte à supprimer après vérification"
-                      : "Compte retiré"}{" "}
-                    · {identity ?? content.accountId}
-                    <br />
-                    Demande {id}
-                  </p>
+                  <div>
+                    <p>
+                      {identity
+                        ? "Compte à supprimer après vérification"
+                        : "Compte retiré"}{" "}
+                      · {directory?.label(content.accountId) ?? "Chargement…"}
+                    </p>
+                    <details>
+                      <summary className="cursor-pointer">
+                        Références pour le traitement
+                      </summary>
+                      <p>Demande {id}</p>
+                      {identity && (
+                        <p>
+                          Identité à vérifier <code>{identity}</code>
+                        </p>
+                      )}
+                    </details>
+                  </div>
                 )}
                 {(content.kind === "contact" || !identity) && (
                   <Button
@@ -721,6 +782,18 @@ function PrivateInbox({ disabled, run }: { disabled: boolean; run: Run }) {
               </li>
             ))}
           </ul>
+        )}
+        {status === "CanLoadMore" && (
+          <Button
+            variant="outline"
+            disabled={disabled}
+            onClick={() => loadMore(inboxPageSize)}
+          >
+            Voir les demandes suivantes
+          </Button>
+        )}
+        {status === "LoadingMore" && (
+          <p role="status">Chargement des demandes suivantes…</p>
         )}
       </Section>
     </div>

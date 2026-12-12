@@ -49,7 +49,13 @@ const deletionQuery = {
 }
 
 // Mounted only while Convex is authenticated, keyed to one signed-in user.
-function AccountDeletion({ disabled }: { disabled: boolean }) {
+function AccountDeletion({
+  disabled,
+  subject,
+}: {
+  disabled: boolean
+  subject: string
+}) {
   const pending: unknown = useQueries(deletionQuery).pending
   const [submitted, setSubmitted] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -67,7 +73,10 @@ function AccountDeletion({ disabled }: { disabled: boolean }) {
     setBusy(true)
     setError(null)
     try {
-      const received = await requestAccountDeletion(() => mounted.current)
+      const received = await requestAccountDeletion(
+        subject,
+        () => mounted.current,
+      )
       if (mounted.current && received) setSubmitted(true)
     } catch (failure) {
       if (mounted.current) setError(friendlyError(failure))
@@ -79,8 +88,8 @@ function AccountDeletion({ disabled }: { disabled: boolean }) {
   if (submitted || pending === true)
     return (
       <Notice>
-        Ta demande de suppression a bien été reçue. Ton compte reste actif
-        jusqu’à son traitement par MarvinL.com.
+        Demande reçue. MarvinL.com supprimera ton compte et te le confirmera
+        sous 7 jours. Ton compte reste actif jusque-là.
       </Notice>
     )
   if (pending === undefined) return <LoadingIndicator />
@@ -318,6 +327,7 @@ export default function Moi() {
               {convexAuth.isAuthenticated && auth.user && (
                 <AccountDeletion
                   key={auth.user.id}
+                  subject={auth.user.id}
                   disabled={busy || tracking.busy}
                 />
               )}
