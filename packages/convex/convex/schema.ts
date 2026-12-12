@@ -130,6 +130,9 @@ export default defineSchema({
     .index("by_kind", ["content.kind"])
     .index("by_account", ["content.accountId"])
     .index("by_email", ["content.email"]),
+  newsletterAttempts: defineTable({
+    fingerprint: v.bytes(),
+  }).index("by_fingerprint", ["fingerprint"]),
   authSessions: defineTable({
     sid: v.string(),
     subject: v.string(),

@@ -1,5 +1,3 @@
-import { ArrowUpRight } from "lucide-react"
-
 export function SponsorBlock() {
   return (
     <a
@@ -9,7 +7,6 @@ export function SponsorBlock() {
       className="om-sponsor"
     >
       Devenir partenaire d’Omasla
-      <ArrowUpRight size={15} aria-hidden="true" />
     </a>
   )
 }

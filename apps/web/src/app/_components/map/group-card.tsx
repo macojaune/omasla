@@ -1,7 +1,6 @@
 import { formatDistance } from "date-fns"
 import { fr } from "date-fns/locale"
 import {
-  ArrowUpRight,
   ChevronRight,
   Clock3,
   Footprints,
@@ -118,8 +117,7 @@ export function GroupCard({
             target="_blank"
             rel="noopener noreferrer"
           >
-            <Footprints size={21} aria-hidden="true" /> Y aller à pied{" "}
-            <ArrowUpRight size={18} aria-hidden="true" />
+            <Footprints size={21} aria-hidden="true" /> Y aller à pied
           </a>
           <p>
             Le groupe a pu avancer depuis ce dernier point

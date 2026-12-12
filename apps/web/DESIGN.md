@@ -12,7 +12,7 @@ Le masque forme la pointe d’un repère. Les lettres sont dessinées en courbes
 
 ## Ce qui est montré
 
-Les visuels de la couverture et du défilé sont des créations générées pour le site. Ils évoquent l’ambiance du carnaval sans identifier un groupe ni documenter une sortie.
+Le collage de couverture est une illustration générée pour le site. Pour les photos de défilé, privilégier les séries de Macojaune. La section « Participer » présente [MCO03907, Carnaval 2023 © Macojaune](https://macojaune.com/series/carnaval-2023?photo=/media/runs/carnaval-2023/insta_mco03907-d55f0c3209). Les deux fichiers WebP de 768 et 1 440 px sont des exports de la photo originale. Garder le profil, les bâtons et les peaux visibles au recadrage.
 
 Les téléphones illustrent le fonctionnement de la version mobile en préparation. Leurs horaires, statuts et positions sont des exemples isolés dans `app-preview.tsx`. Le plan `pointe-a-pitre.svg` est une interprétation graphique des données OpenStreetMap du 1er octobre 2026, centrée sur la Darse et la place de la Victoire. La source locale est `docs/design/references/darse-osm-reference.geojson` du travail préparatoire `f4a40a8`. [© les contributeurs OpenStreetMap, ODbL](https://www.openstreetmap.org/copyright).
 

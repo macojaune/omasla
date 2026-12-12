@@ -19,6 +19,7 @@ import type * as groups from "../groups.js";
 import type * as lib_live from "../lib/live.js";
 import type * as lib_security from "../lib/security.js";
 import type * as localFixtures from "../localFixtures.js";
+import type * as newsletter from "../newsletter.js";
 import type * as observations from "../observations.js";
 import type * as positions from "../positions.js";
 import type * as sendNotifications from "../sendNotifications.js";
@@ -44,6 +45,7 @@ declare const fullApi: ApiFromModules<{
   "lib/live": typeof lib_live;
   "lib/security": typeof lib_security;
   localFixtures: typeof localFixtures;
+  newsletter: typeof newsletter;
   observations: typeof observations;
   positions: typeof positions;
   sendNotifications: typeof sendNotifications;
