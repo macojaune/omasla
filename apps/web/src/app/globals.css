@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./parade.css";
+@import "./app-preview.css";
 @source "../../../../packages/ui/src";
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -77,11 +78,6 @@
   src: url("/mas/anton-latin.woff2") format("woff2");
   font-display: swap;
 }
-@font-face {
-  font-family: "Mas Marker";
-  src: url("/mas/permanent-marker-latin.woff2") format("woff2");
-  font-display: swap;
-}
 :root {
   --mas-red: #ff5034;
   --mas-lilac: #c6b4ff;
@@ -103,4 +99,35 @@
 .mas-brand:focus-visible {
   outline: 3px solid var(--mas-lilac);
   outline-offset: 3px;
+}
+
+@font-face {
+  font-family: "DM Sans";
+  src: url("/mas/dm-sans.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Mas Brush";
+  src: url("/mas/yellowtail.woff2") format("woff2");
+  font-display: swap;
+}
+
+:is(.om-explorer, .mas-index) [data-color="0"] {
+  --badge: #b8e3fc;
+}
+:is(.om-explorer, .mas-index) [data-color="1"] {
+  --badge: #cbbaff;
+}
+:is(.om-explorer, .mas-index) [data-color="2"] {
+  --badge: #ff996d;
+}
+:is(.om-explorer, .mas-index) [data-color="3"] {
+  --badge: #74ddbd;
+}
+:is(.om-explorer, .mas-index) [data-color="4"] {
+  --badge: #f9b5ce;
+}
+:is(.om-explorer, .mas-index) [data-color="5"] {
+  --badge: #ffcf39;
 }

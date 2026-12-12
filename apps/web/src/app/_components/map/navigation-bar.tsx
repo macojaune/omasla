@@ -1,33 +1,35 @@
 "use client"
 
-import { List } from "lucide-react"
+import { Moon, Sun } from "lucide-react"
+import { useTheme } from "next-themes"
 
-import { MasBrand } from "~/app/_components/mas-brand"
+import { AddPositionButton } from "./add-position-button"
 
-export function NavigationBar({
-  isOpen,
-  toggleSidebar,
-}: {
-  isOpen: boolean
-  toggleSidebar: () => void
-}) {
+export function NavigationBar({ onAdd }: { onAdd: () => void }) {
+  const { resolvedTheme, setTheme } = useTheme()
   return (
-    <header className="flex h-16 shrink-0 items-center gap-5 bg-[#131116] px-4 text-[#faf6ea] md:px-6">
-      <MasBrand />
-      <h1 className="sr-only border-white/25 font-['Mas_Display',sans-serif] text-xl uppercase sm:not-sr-only sm:border-l sm:pl-5">
-        La carte
-      </h1>
+    <header className="om-navigation">
+      <a href="/" aria-label="Omasla, accueil" className="om-brand">
+        <img
+          src="/mas/logotype-jour.svg"
+          alt="Omasla"
+          width={552}
+          height={132}
+        />
+      </a>
       <button
+        className="om-theme"
         type="button"
-        aria-label="Afficher ou masquer les groupes"
-        aria-expanded={isOpen}
-        aria-controls="groupes"
-        className="ml-auto flex min-h-11 items-center gap-2 rounded-full border border-white/35 px-4 text-sm font-bold hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c6b4ff] aria-expanded:border-[#c6b4ff] aria-expanded:bg-[#c6b4ff] aria-expanded:text-[#161318]"
-        onClick={toggleSidebar}
+        onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
       >
-        <List aria-hidden="true" size={18} />
-        Groupes
+        <Moon aria-hidden="true" size={20} className="dark:hidden" />
+        <Sun aria-hidden="true" size={21} className="hidden dark:block" />
+        <span className="sr-only">
+          <span className="dark:hidden">Activer le thème sombre</span>
+          <span className="hidden dark:block">Activer le thème clair</span>
+        </span>
       </button>
+      <AddPositionButton onAdd={onAdd} />
     </header>
   )
 }

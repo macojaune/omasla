@@ -1,18 +1,33 @@
 import { useRef, useState } from "react"
 import {
-  ArrowLeft,
+  ArrowDown,
   ArrowRight,
   ArrowUpRight,
   ChevronDown,
+  ChevronUp,
   Map,
+  MapPin,
   Menu,
+  Moon,
+  Plus,
+  Search,
+  Star,
   X,
 } from "lucide-react"
 
-import type { DirectoryEntry } from "./group-finder"
+import type { PublicCatalog } from "@omasla/convex"
+
+import type { Preview } from "./app-preview"
+import { AppPreview } from "./app-preview"
 import { GroupFinder, groupHref } from "./group-finder"
+import { explore } from "./map/explorer"
 import { MasBrand } from "./mas-brand"
 import { MasFooter } from "./mas-footer"
+
+interface HomeProps {
+  catalog?: PublicCatalog
+  now: number
+}
 
 function Navigation() {
   const [open, setOpen] = useState(false)
@@ -32,9 +47,10 @@ function Navigation() {
     >
       <MasBrand />
       <a href="/map" className="mas-link mas-map-link">
-        <Map size={19} aria-hidden="true" /> Voir la carte
+        <Map size={19} aria-hidden="true" /> Ouvrir la carte
       </a>
       <button
+        type="button"
         className="mas-menu"
         aria-label={open ? "Fermer le menu" : "Ouvrir le menu"}
         aria-controls="menu-site"
@@ -50,159 +66,332 @@ function Navigation() {
         aria-label="Navigation principale"
         onClick={() => setOpen(false)}
       >
-        <a href="#chercher">Les groupes</a>
         <a href="#appli">L’appli</a>
-        <a href="#soutenir">Soutenir</a>
+        <a href="#groupes">Les groupes</a>
+        <a href="#participer">Participer</a>
+        <a href="#questions">Questions</a>
       </nav>
     </header>
   )
 }
 
-function Darse() {
+function Intro() {
   return (
-    <div className="mas-scenery">
-      <div className="mas-city">
-        <img
-          className="mas-darse"
-          src="/mas/darse-night-halle.webp"
-          width={1536}
-          height={1024}
-          fetchPriority="high"
-          alt="Illustration de la Darse et de la place de la Victoire, à Pointe-à-Pitre, la nuit."
-        />
-        <svg
-          className="mas-track"
-          aria-hidden="true"
-          viewBox="0 0 1536 1024"
-          fill="none"
-        >
-          <path
-            d="M512 626Q582 581 601 585L835 633Q873 641 895 629L1010 577Q1051 554 1081 563L1179 584Q1202 589 1223 577L1459 439"
-            stroke="#ff583c"
-            strokeWidth="7"
-            strokeLinecap="round"
-            strokeDasharray="12 16"
-          />
-          <ellipse
-            cx="1043"
-            cy="559"
-            rx="51"
-            ry="14"
-            fill="#ff5034"
-            opacity=".37"
-          />
-          <ellipse
-            cx="1043"
-            cy="559"
-            rx="31"
-            ry="9"
-            stroke="#ffefdb"
-            strokeWidth="4"
-          />
-        </svg>
-        <img
-          aria-hidden="true"
-          className="mas-marker"
-          src="/mas/signe-nuit.svg"
-          alt=""
-          width={120}
-          height={132}
-        />
-        <div className="mas-note" aria-hidden="true">
-          La Darse
-          <svg viewBox="0 0 160 68" fill="none">
-            <path
-              d="M4 13Q75 86 149 8M116 13Q137 12 151 5L146 36"
-              stroke="currentColor"
-              strokeWidth="4"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
+    <section className="mas-cover" aria-labelledby="titre">
+      <div className="mas-heading">
+        <div className="mas-place">
+          <MapPin size={20} aria-hidden="true" /> Pointe-à-Pitre, Guadeloupe
         </div>
-      </div>
-    </div>
-  )
-}
-
-function Flower() {
-  return (
-    <svg
-      width="28"
-      height="28"
-      viewBox="0 0 40 40"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="7"
-      aria-hidden="true"
-    >
-      <path d="M20 0V40M0 20H40M6 6L34 34M34 6L6 34" />
-    </svg>
-  )
-}
-
-function ParadeStrip({ groups }: { groups?: DirectoryEntry[] }) {
-  const strip = useRef<HTMLDivElement>(null)
-  function shift(direction: number) {
-    const node = strip.current
-    if (!node) return
-    const end = node.scrollWidth - node.clientWidth
-    let x = node.scrollLeft + direction * node.clientWidth * 0.7
-    if (direction > 0 && node.scrollLeft >= end - 1) x = 0
-    if (direction < 0 && node.scrollLeft <= 1) x = end
-    node.scrollTo({ left: x })
-  }
-  return (
-    <nav className="mas-strip" aria-label="Annuaire des groupes" id="groupes">
-      <div ref={strip} className="mas-names">
-        {groups?.length ? (
-          groups.map((group) => (
-            <a key={group.id} href={groupHref(group)}>
-              <Flower />
-              {group.title}
-            </a>
-          ))
-        ) : (
-          <a href="/map">
-            <Flower />
-            Carnaval de Guadeloupe
-            <Flower />
-            Pointe-à-Pitre
-            <Flower />
-            Omasla
+        <h1 id="titre">
+          Le carnaval{" "}
+          <em>
+            en poche<span>.</span>
+            <svg viewBox="0 0 400 40" fill="currentColor" aria-hidden="true">
+              <path d="M4 29C118 1 270 -7 395 11L381 13L389 16C262 6 136 16 6 37L15 33Z" />
+              <path d="M87 36C151 21 319 10 371 24L353 25C268 19 175 28 87 36Z" />
+            </svg>
+          </em>
+        </h1>
+        <p>
+          Avec l’appli Omasla, retrouve tes groupes préférés sur la carte et
+          signale ceux que tu vois passer dans les rues de Pointe-à-Pitre.
+        </p>
+        <div className="mas-actions">
+          <a className="mas-link" href="#appli">
+            Découvrir l’appli <ArrowDown size={20} aria-hidden="true" />
           </a>
-        )}
-      </div>
-      {groups && groups.length > 1 && (
-        <div className="mas-controls">
-          <button aria-label="Groupes précédents" onClick={() => shift(-1)}>
-            <ArrowLeft aria-hidden="true" />
-          </button>
-          <button aria-label="Groupes suivants" onClick={() => shift(1)}>
-            <ArrowRight aria-hidden="true" />
-          </button>
+          <a className="mas-inline" href="#chercher">
+            <Search size={19} aria-hidden="true" /> Trouver un groupe
+          </a>
         </div>
-      )}
-    </nav>
+      </div>
+      <div className="mas-cover-art">
+        <img
+          className="mas-collage"
+          src="/mas/mas-en-mouvement.webp"
+          alt="Collage de carnaval autour d’un joueur de conque et d’une danseuse à la coiffe madras."
+          width={1254}
+          height={1254}
+          fetchPriority="high"
+        />
+        <div className="mas-handset">
+          <AppPreview screen="map" />
+          <span className="mas-sample">Carte d’exemple</span>
+        </div>
+      </div>
+    </section>
   )
 }
 
-const guide = [
+const features = [
+  {
+    screen: "tonight",
+    icon: Moon,
+    label: "Ce soir",
+    title: "Qui est déjà dehors ?",
+    text: "Repère les groupes en direct et ceux que le public vient de croiser. Les favoris remontent en tête pour que tu les retrouves d’un coup d’œil.",
+  },
+  {
+    screen: "map",
+    icon: Map,
+    label: "Carte",
+    title: "Où les rejoindre ?",
+    text: "Touche un nom sur la carte. La fiche précise qui a partagé la position et à quelle heure. Si le point est encore visible, tu peux lancer l’itinéraire à pied.",
+  },
+  {
+    screen: "favorites",
+    icon: Star,
+    label: "Favoris",
+    title: "Tu suis toujours les mêmes ?",
+    text: "Dans l’onglet Groupes, touche l’étoile à côté d’un nom. Tu retrouves tes favoris sur ce téléphone, même sans créer de compte.",
+  },
+  {
+    screen: "add",
+    icon: Plus,
+    label: "Signaler",
+    title: "Un groupe passe devant toi ?",
+    text: "Appuie sur le bouton +, choisis le groupe et confirme ta position. Les autres spectateurs voient où tu l’as croisé. Il faut être connecté pour publier.",
+  },
+] as const
+
+function Discover() {
+  const [screen, setScreen] = useState<Preview>("tonight")
+  const active = features.find((f) => f.screen === screen) ?? features[0]
+  return (
+    <section id="appli" className="mas-discover" aria-labelledby="appli-titre">
+      <div className="mas-feature-copy">
+        <span className="mas-kicker">L’appli Omasla</span>
+        <h2 id="appli-titre">
+          Un soir de <em>mas.</em>
+        </h2>
+        <div
+          className="mas-modes"
+          role="group"
+          aria-label="Découvrir les fonctions de l’application"
+        >
+          {features.map(({ screen: mode, label, icon: Icon }) => (
+            <button
+              type="button"
+              key={mode}
+              aria-pressed={screen === mode}
+              aria-controls="appli-exemple"
+              onClick={() => setScreen(mode)}
+            >
+              <Icon aria-hidden="true" size={18} />
+              {label}
+            </button>
+          ))}
+        </div>
+        <div
+          className="mas-step"
+          id="appli-exemple"
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          <h3>{active.title}</h3>
+          <p>{active.text}</p>
+        </div>
+        <div className="mas-beta">
+          <span>iPhone &amp; Android</span> Bêta en préparation
+        </div>
+      </div>
+      <div className="mas-stage">
+        <svg
+          className="mas-burst"
+          viewBox="0 0 480 500"
+          aria-hidden="true"
+          fill="currentColor"
+        >
+          <path d="m274 8 8 120 93-96-31 114 106-53-78 102 106-4-100 61 85 48-131 2 96 114-123-56 12 133-74-108-76 102 9-125-127 64 66-105L4 334l94-75L0 212l104-5-65-95 110 43L105 33l99 102Z" />
+        </svg>
+        <div className="mas-model">
+          <AppPreview screen={screen} />
+        </div>
+        <small>Exemple de sortie · positions fictives</small>
+      </div>
+    </section>
+  )
+}
+
+function Groups({ catalog, now }: HomeProps) {
+  const [all, setAll] = useState(false)
+  const { visible, counts } = explore(catalog, now, "", "all")
+  const limit = 8
+  const toggle = useRef<HTMLButtonElement>(null)
+  return (
+    <section
+      id="groupes"
+      className="mas-directory"
+      aria-labelledby="annuaire-titre"
+    >
+      <div className="mas-directory-head">
+        <div>
+          <span className="mas-kicker">L’annuaire</span>
+          <h2 id="annuaire-titre">
+            Les groupes{catalog && <sup>{counts.all}</sup>}
+          </h2>
+        </div>
+        <GroupFinder groups={catalog?.groups} />
+      </div>
+      <p>
+        {!catalog
+          ? "Chargement des groupes…"
+          : counts.all === 0
+            ? "Aucun groupe enregistré pour le moment."
+            : counts.seen === 0
+              ? "Aucun groupe repéré pour le moment. Les fiches restent accessibles."
+              : counts.seen === 1
+                ? "Un groupe repéré sur la carte."
+                : counts.seen + " groupes repérés sur la carte."}
+      </p>
+      <div className="mas-index" id="liste-groupes">
+        {visible
+          .slice(0, all ? undefined : limit)
+          .map(({ group, initials, color, point, status }) => (
+            <a href={groupHref(group)} key={group.id}>
+              <span data-color={color} aria-hidden="true">
+                {initials}
+              </span>
+              {group.title}
+              {point && <small>{status}</small>}
+              <ArrowUpRight aria-hidden="true" />
+            </a>
+          ))}
+      </div>
+      <div className="mas-group-controls">
+        {counts.all > limit && (
+          <button
+            className="mas-inline"
+            aria-expanded={all}
+            aria-controls="liste-groupes"
+            ref={toggle}
+            onClick={() => {
+              if (all)
+                toggle.current
+                  ?.closest("section")
+                  ?.scrollIntoView({ block: "start" })
+              setAll(!all)
+            }}
+          >
+            {all ? (
+              <>
+                Réduire la liste <ChevronUp aria-hidden="true" />
+              </>
+            ) : (
+              <>
+                Voir les {counts.all} groupes <ChevronDown aria-hidden="true" />
+              </>
+            )}
+          </button>
+        )}
+        <a href="/map" className="mas-inline">
+          Ouvrir la carte <ArrowRight aria-hidden="true" />
+        </a>
+      </div>
+    </section>
+  )
+}
+
+function Contribute() {
+  return (
+    <section
+      className="mas-jump"
+      id="participer"
+      aria-labelledby="participe-titre"
+    >
+      <div className="mas-photo">
+        <img
+          alt="Illustration d’un groupe de percussionnistes dans la rue à la tombée de la nuit."
+          loading="lazy"
+          src="/mas/percussions.webp"
+          width="1536"
+          height="1024"
+        />
+      </div>
+      <div className="mas-sharing">
+        <span className="mas-kicker">Participer</span>
+        <h2 id="participe-titre">
+          La carte, c’est <em>nous.</em>
+        </h2>
+        <p>
+          Tu entends les tambours au coin de ta rue&nbsp;? Attends de voir le
+          groupe, puis indique où il passe. Un seul point suffit pour aider les
+          autres à le rejoindre.
+        </p>
+        <a className="mas-link" href="/map?declaration=1">
+          <Plus size={21} aria-hidden="true" />
+          Signaler un passage
+        </a>
+        <div className="mas-member">
+          <h3>Tu défiles avec ton groupe&nbsp;?</h3>
+          <p>
+            Un membre habilité peut partager sa position en direct pendant la
+            sortie depuis l’appli. Contacte l’équipe pour organiser l’accès de
+            ton groupe.
+          </p>
+          <a className="mas-inline" href="/contact">
+            Demander un accès membre{" "}
+            <ArrowUpRight size={18} aria-hidden="true" />
+          </a>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+const questions = [
   [
-    "Où est passé mon groupe ?",
-    "Cherche son nom et ouvre sa fiche sur la carte. Vérifie l’heure du dernier point avant de partir. Le groupe a peut-être déjà tourné au coin de la rue.",
+    "Je peux suivre les groupes sans l’appli ?",
+    "Oui. La carte fonctionne dans ton navigateur, sans compte et sans accès à ta position. Tu peux aussi chercher un groupe par son nom depuis l’annuaire.",
   ],
   [
-    "Qui partage les positions ?",
-    "Un membre habilité peut diffuser la position de son groupe. En dehors du direct, une personne dans la rue peut aussi signaler le groupe qu’elle voit passer. La fiche précise d’où vient l’information.",
+    "Quand pourrai-je installer l’appli ?",
+    "La nouvelle version pour le public se prépare sur iPhone et Android. Les premiers tests passeront par TestFlight et le test interne de Google Play.",
   ],
   [
-    "Pourquoi la carte est-elle vide ?",
-    "On retire les repères trop anciens pour t’éviter un déplacement inutile. Les groupes restent dans l’annuaire, même quand personne n’a partagé leur position récemment.",
+    "Qui partage les positions ?",
+    "Un membre du groupe peut lancer un suivi en direct. Quand ce suivi est arrêté, un spectateur connecté peut signaler un passage depuis la rue. La fiche donne la source et l’heure du dernier point.",
+  ],
+  [
+    "Pourquoi mon groupe n’apparaît-il pas sur la carte ?",
+    "Le groupe n’a peut-être pas encore été repéré, ou sa dernière position est trop ancienne. On retire alors son repère pour t’éviter de partir dans la mauvaise direction. Sa fiche reste dans l’annuaire.",
+  ],
+  [
+    "Comment faire référencer mon groupe ?",
+    "Indique le nom de ton groupe et comment te joindre dans le formulaire de contact. L’équipe pourra échanger avec toi sur l’ajout de la fiche et le partage en direct.",
   ],
 ]
+function Help() {
+  return (
+    <section
+      className="mas-help"
+      id="questions"
+      aria-labelledby="questions-titre"
+    >
+      <div>
+        <h2 id="questions-titre">
+          Une <em>question ?</em>
+        </h2>
+        <a className="mas-inline" href="/contact">
+          Écrire à l’équipe <ArrowUpRight size={19} aria-hidden="true" />
+        </a>
+      </div>
+      <div>
+        {questions.map(([question, answer]) => (
+          <details key={question}>
+            <summary>
+              {question}
+              <Plus size={23} aria-hidden="true" />
+            </summary>
+            <p>{answer}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  )
+}
 
-export function Parade({ groups }: { groups?: DirectoryEntry[] }) {
+export function Parade(props: HomeProps) {
   return (
     <div className="mas-site">
       <a className="mas-skip" href="#chercher">
@@ -210,96 +399,19 @@ export function Parade({ groups }: { groups?: DirectoryEntry[] }) {
       </a>
       <Navigation />
       <main>
-        <section className="mas-poster" aria-labelledby="titre">
-          <Darse />
-          <div className="mas-copy">
-            <h1 id="titre">
-              <span>Il est où,</span>{" "}
-              <em>
-                ton mas&nbsp;?
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 370 36"
-                  fill="currentColor"
-                >
-                  <path d="M3 20Q148-5 359 6L350 10L365 13Q164 11 8 30L15 25L3 25Z" />
-                  <path d="M82 34Q219 15 329 19Q237 22 107 36Z" />
-                </svg>
-              </em>
-            </h1>
-            <p>
-              Retrouve les groupes du carnaval de Guadeloupe dans les rues de
-              Pointe-à-Pitre.
-            </p>
-            <GroupFinder groups={groups} />
-          </div>
-        </section>
-        <ParadeStrip groups={groups} />
-        <section className="mas-guide" aria-labelledby="appli-titre">
-          <div>
-            <h2 id="appli-titre">
-              Le mas se vit <em>ensemble.</em>
-            </h2>
-            <p>
-              Depuis la rue, suis les groupes sur la carte sans créer de compte.
-              Si tu en vois passer un, connecte-toi pour partager sa position.
-            </p>
-            <div className="mas-faq">
-              {guide.map(([title, text]) => (
-                <details key={title}>
-                  <summary>
-                    {title}
-                    <ChevronDown size={20} aria-hidden="true" />
-                  </summary>
-                  <p>{text}</p>
-                </details>
-              ))}
-            </div>
-          </div>
-          <article className="mas-member" id="appli">
-            <div className="mas-stamps" aria-hidden="true">
-              <img
-                src="/mas/stamp-community.webp"
-                alt=""
-                width={483}
-                height={344}
-                loading="lazy"
-              />
-              <img
-                src="/mas/stamp-drum.webp"
-                alt=""
-                width={490}
-                height={344}
-                loading="lazy"
-              />
-            </div>
-            <h3>Tu défiles avec ton groupe ?</h3>
-            <p>
-              L’appli iPhone permet aux membres habilités de diffuser la
-              position de leur groupe. La version grand public pour iPhone et
-              Android est en préparation.
-            </p>
-            <a
-              className="mas-text-link"
-              href="https://apps.apple.com/fr/app/o-mas-la/id6740550162"
-            >
-              L’appli des membres sur l’App Store{" "}
-              <ArrowUpRight size={18} aria-hidden="true" />
-            </a>
-          </article>
-        </section>
+        <Intro />
+        <Discover />
+        <Groups {...props} />
+        <Contribute />
+        <Help />
         <section
           className="mas-partner"
           id="soutenir"
           aria-labelledby="soutenir-titre"
         >
-          <Flower />
-          <div>
-            <h2 id="soutenir-titre">Soutiens Omasla</h2>
-            <p>Aide-nous à garder la carte gratuite pour tout le monde.</p>
-          </div>
-          <a className="mas-link" href="https://tally.so/r/3EvMVo">
-            Devenir partenaire <ArrowUpRight size={20} aria-hidden="true" />
+          <h2 id="soutenir-titre">Soutenir Omasla</h2>
+          <a className="mas-inline" href="https://tally.so/r/3EvMVo">
+            Devenir partenaire <ArrowUpRight size={21} aria-hidden="true" />
           </a>
         </section>
       </main>

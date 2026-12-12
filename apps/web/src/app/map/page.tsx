@@ -5,16 +5,22 @@ import { ClientOnly, getRouteApi } from "@tanstack/react-router"
 
 import type { Id } from "@omasla/convex"
 
+import type { Filter } from "../_components/map/explorer"
+import type { Panel } from "../_components/map/sidebar"
 import { usePublicCatalog } from "~/hooks/usePublicCatalog"
+import { AddPositionDialog } from "../_components/map/add-position-dialog"
+import { explore } from "../_components/map/explorer"
 import { NavigationBar } from "../_components/map/navigation-bar"
 import { Sidebar } from "../_components/map/sidebar"
+
+import "./explorer.css"
 
 const mapRoute = getRouteApi("/map")
 const MapComponent = lazy(() => import("../_components/map/map-component"))
 
 function MapLoading() {
   return (
-    <div role="status" className="flex h-full items-center justify-center">
+    <div role="status" className="om-viewport">
       Chargement de la carte…
     </div>
   )
@@ -23,56 +29,62 @@ function MapLoading() {
 export default function MapPage() {
   const { groupe } = mapRoute.useSearch()
   const navigate = mapRoute.useNavigate()
-  const [isSidebarOpen, setSidebarOpen] = useState(true)
+  const [panel, setPanel] = useState<Panel>("open")
+  const [query, setQuery] = useState("")
+  const [filter, setFilter] = useState<Filter>("all")
+  const [observe, setObserve] = useState(false)
+  const [prefill, setPrefill] = useState("")
   const catalog = usePublicCatalog()
-  const selectedGroup =
-    catalog.data?.groups.find((group) => group.id === groupe)?.id ?? null
+  const results = explore(catalog.data, catalog.now, query, filter, groupe)
 
-  // A history navigation can select a group while the directory is collapsed.
   useEffect(() => {
-    if (groupe) setSidebarOpen(true)
+    if (groupe) setPanel("open")
   }, [groupe])
 
-  const toggleSelectedGroup = (id: Id<"groups">) => {
-    setSidebarOpen(true)
+  function select(id?: Id<"groups">) {
+    setPanel("open")
     void navigate({
       search: (previous) => ({
         ...previous,
-        groupe: isSidebarOpen && selectedGroup === id ? undefined : id,
+        groupe: id,
       }),
       resetScroll: false,
     })
   }
+  function add(id = "") {
+    setPrefill(id)
+    setObserve(true)
+  }
 
   return (
-    <div className="flex h-dvh flex-col bg-[#faf6ea] text-[#161318] dark:bg-[#1e1b21] dark:text-[#faf6ea]">
-      <NavigationBar
-        isOpen={isSidebarOpen}
-        toggleSidebar={() => setSidebarOpen(!isSidebarOpen)}
+    <div className="om-explorer" data-panel={panel}>
+      <NavigationBar onAdd={() => add()} />
+      <Sidebar
+        panel={panel}
+        setPanel={setPanel}
+        query={query}
+        onQuery={setQuery}
+        filter={filter}
+        onFilter={setFilter}
+        results={results}
+        unknownGroup={Boolean(groupe && catalog.data && !results.selected)}
+        onGroupSelect={select}
+        onObserve={() => add(results.selected?.group.id)}
+        catalog={catalog}
       />
-      <div className="flex min-h-0 flex-1 flex-col-reverse min-[34rem]:flex-row">
-        <Sidebar
-          isOpen={isSidebarOpen}
-          selectedGroup={selectedGroup}
-          unknownGroup={Boolean(groupe && catalog.data && !selectedGroup)}
-          onGroupSelect={toggleSelectedGroup}
-          catalog={catalog}
-        />
-        <main
-          className="relative min-h-0 min-w-0 flex-1 overflow-hidden"
-          aria-label="Carte des groupes"
-        >
-          <ClientOnly fallback={<MapLoading />}>
-            <Suspense fallback={<MapLoading />}>
-              <MapComponent
-                selectedGroup={selectedGroup}
-                onGroupSelect={toggleSelectedGroup}
-                catalog={catalog}
-              />
-            </Suspense>
-          </ClientOnly>
-        </main>
-      </div>
+      <main className="om-map" aria-label="Carte des groupes">
+        <ClientOnly fallback={<MapLoading />}>
+          <Suspense fallback={<MapLoading />}>
+            <MapComponent results={results} onGroupSelect={select} />
+          </Suspense>
+        </ClientOnly>
+      </main>
+      <AddPositionDialog
+        isOpen={observe}
+        onOpenChange={setObserve}
+        initialGroup={prefill}
+        catalog={catalog}
+      />
     </div>
   )
 }

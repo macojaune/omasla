@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
+import { Focus, MapPin } from "lucide-react"
 import mapboxgl from "mapbox-gl"
 
 import "mapbox-gl/dist/mapbox-gl.css"
@@ -8,44 +9,100 @@ import "mapbox-gl/dist/mapbox-gl.css"
 import { useTheme } from "next-themes"
 
 import type { Id } from "@omasla/convex"
-import { positionClock, positionFreshness } from "@omasla/convex"
 
-import type { CatalogState } from "~/hooks/usePublicCatalog"
+import type { Entry, Results } from "./explorer"
 import { env } from "~/env"
+import { paintStreets } from "./map-style"
 
 interface MapComponentProps {
-  selectedGroup: Id<"groups"> | null
+  results: Results
   onGroupSelect: (groupId: Id<"groups">) => void
-  catalog: CatalogState
+}
+
+const center: [number, number] = [-61.53435, 16.2384]
+const unavailable =
+  "Carte indisponible. Retrouve les dernières informations dans la liste des groupes."
+
+// setPadding stops an in-flight animation, even if the padding hasn't changed.
+// Align first so opening a sheet never interrupts the flight to a selected pin.
+function align(instance: mapboxgl.Map, host: HTMLElement, frame: HTMLElement) {
+  const left = frame.offsetLeft
+  const top = frame.offsetTop
+  const right = Math.max(0, host.clientWidth - frame.offsetWidth - left)
+  const bottom = Math.max(0, host.clientHeight - frame.offsetHeight - top)
+  const prior = instance.getPadding()
+  if (
+    prior.left !== left ||
+    prior.top !== top ||
+    prior.right !== right ||
+    prior.bottom !== bottom
+  )
+    instance.setPadding({ top, left, right, bottom })
+}
+
+function plaque(entry: Entry) {
+  const button = document.createElement("button")
+  button.type = "button"
+  // Mapbox otherwise overwrites the implicit button role with role="img".
+  button.setAttribute("role", "button")
+  button.className = "om-pin"
+  button.dataset.color = String(entry.color)
+  const name = document.createElement("strong")
+  const detail = document.createElement("span")
+  button.append(name, detail)
+  return button
 }
 
 export default function MapComponent({
-  selectedGroup,
+  results,
   onGroupSelect,
-  catalog,
 }: MapComponentProps) {
   const mapContainer = useRef<HTMLDivElement>(null)
+  const viewport = useRef<HTMLDivElement>(null)
   const map = useRef<mapboxgl.Map | null>(null)
+  const styleReady = useRef(false)
   const markers = useRef(new Map<Id<"groups">, mapboxgl.Marker>())
   const { resolvedTheme } = useTheme()
   const [error, setError] = useState<string | null>(null)
+  const night = resolvedTheme === "dark"
+  const { markers: points, selected } = results
+  const canLoad = !!env.NEXT_PUBLIC_MAPBOX_TOKEN
 
   useEffect(() => {
-    if (!mapContainer.current || !env.NEXT_PUBLIC_MAPBOX_TOKEN) return
-    mapboxgl.accessToken = env.NEXT_PUBLIC_MAPBOX_TOKEN
+    const host = mapContainer.current
+    const frame = viewport.current
+    if (!host || !frame || !env.NEXT_PUBLIC_MAPBOX_TOKEN) return
+    if (!mapboxgl.supported()) {
+      setError(unavailable)
+      return
+    }
     const instance = new mapboxgl.Map({
-      container: mapContainer.current,
-      style:
-        resolvedTheme === "dark"
-          ? "mapbox://styles/mapbox/dark-v11"
-          : "mapbox://styles/mapbox/light-v11",
-      center: [-61.533329, 16.241935],
-      zoom: 14,
+      container: host,
+      accessToken: env.NEXT_PUBLIC_MAPBOX_TOKEN,
+      style: "mapbox://styles/mapbox/light-v11",
+      center,
+      zoom: 14.6,
+      language: "fr",
+      locale: {
+        "AttributionControl.ToggleAttribution": "Crédits de la carte",
+        "GeolocateControl.FindMyLocation": "Me localiser",
+        "GeolocateControl.LocationNotAvailable": "Localisation indisponible",
+        "Map.Title": "Carte du carnaval de Guadeloupe",
+        "NavigationControl.ResetBearing": "Orienter au nord",
+        "NavigationControl.ZoomIn": "Zoom avant",
+        "NavigationControl.ZoomOut": "Zoom arrière",
+      },
     })
     map.current = instance
     const mountedMarkers = markers.current
-    const resize = new ResizeObserver(() => instance.resize())
-    resize.observe(mapContainer.current)
+    const arrange = () => {
+      instance.resize()
+      align(instance, host, frame)
+    }
+    const resize = new ResizeObserver(arrange)
+    resize.observe(frame)
+    resize.observe(host)
+    arrange()
     instance.addControl(new mapboxgl.NavigationControl())
     // Geolocation is requested only if the visitor presses this control.
     instance.addControl(
@@ -54,74 +111,72 @@ export default function MapComponent({
         trackUserLocation: false,
       }),
     )
-    instance.on("error", () =>
-      setError(
-        "La carte est indisponible. Les dernières informations restent consultables dans la liste.",
-      ),
-    )
-    instance.on("load", () => setError(null))
+    instance.on("error", () => setError(unavailable))
+    instance.on("idle", () => setError(null))
     return () => {
       resize.disconnect()
       mountedMarkers.forEach((marker) => marker.remove())
       mountedMarkers.clear()
       instance.remove()
       map.current = null
+      styleReady.current = false
     }
-  }, [resolvedTheme])
+  }, [])
 
   useEffect(() => {
     const instance = map.current
     if (!instance) return
-    // Keep the marker buttons mounted across clock ticks and selection changes
-    // so keyboard users retain focus while the position is still visible.
+    const paint = () => {
+      styleReady.current = true
+      paintStreets(instance, night)
+    }
+    instance.on("style.load", paint)
+    // In Mapbox 3.9 getStyle() throws until style.load.
+    if (styleReady.current || instance.isStyleLoaded()) paint()
+    return () => {
+      instance.off("style.load", paint)
+    }
+  }, [night])
+
+  useEffect(() => {
+    const instance = map.current
+    if (!instance) return
+    // Reuse focusable controls through each clock tick and GPS update.
     const obsolete = new Set(markers.current.keys())
-    for (const group of catalog.data?.groups ?? []) {
-      const freshness = positionFreshness(
-        group.position,
-        catalog.data?.policy ?? null,
-        catalog.now,
-      )
-      const position = group.position
-      if (!position || (freshness !== "recent" && freshness !== "aging"))
-        continue
-      if (
-        !Number.isFinite(position.longitude) ||
-        !Number.isFinite(position.latitude)
-      )
-        continue
+    for (const entry of points) {
+      const { group, point, status, time, source, freshness, live } = entry
+      if (!point) continue
       obsolete.delete(group.id)
       let marker = markers.current.get(group.id)
+      const lngLat: [number, number] = [point.longitude, point.latitude]
       if (!marker) {
-        const button = document.createElement("button")
-        button.type = "button"
-        button.className =
-          "rounded-lg border border-[#faf6ea] bg-[#161318] px-3 py-2 text-sm font-bold text-[#faf6ea] shadow-md focus-visible:z-10 focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[#5120b1] aria-pressed:z-[1] aria-pressed:border-[#161318] aria-pressed:bg-[#c6b4ff] aria-pressed:text-[#161318] aria-pressed:ring-2 aria-pressed:ring-[#161318] data-[aging=true]:border-amber-800 data-[aging=true]:bg-amber-100 data-[aging=true]:text-amber-950 data-[aging=true]:opacity-75"
-        marker = new mapboxgl.Marker({ element: button })
-          .setLngLat([position.longitude, position.latitude])
+        marker = new mapboxgl.Marker({
+          element: plaque(entry),
+          anchor: "bottom",
+          offset: [0, -14],
+        })
+          .setLngLat(lngLat)
           .addTo(instance)
         markers.current.set(group.id, marker)
-      } else {
-        marker.setLngLat([position.longitude, position.latitude])
-      }
+      } else marker.setLngLat(lngLat)
       const element = marker.getElement()
-      element.setAttribute("aria-pressed", String(group.id === selectedGroup))
+      element.setAttribute(
+        "aria-pressed",
+        String(group.id === selected?.group.id),
+      )
       element.dataset.aging = String(freshness === "aging")
-      element.textContent = group.title
-      const source =
-        position.source === "community"
-          ? "Public"
-          : position.source === "referent"
-            ? group.live && freshness === "recent"
-              ? "En direct"
-              : "Référent"
-            : "Historique"
-      const detail = document.createElement("span")
-      detail.className = "block text-xs font-normal"
-      detail.textContent = `${source} · ${position.timestampBasis === "received" ? "reçu à " : ""}${positionClock(position)}`
-      element.append(detail)
+      element.dataset.live = String(live)
+      const name = element.querySelector("strong")
+      const meta = element.querySelector("span")
+      if (name) name.textContent = group.title
+      if (meta)
+        meta.textContent =
+          (live ? status : freshness === "aging" ? "Ancien" : source) +
+          " · " +
+          time
       element.setAttribute(
         "aria-label",
-        `${group.title} — ${detail.textContent}, ${freshness === "aging" ? "position ancienne" : "position récente"}`,
+        group.title + ", " + status + ", " + source + ", " + time,
       )
       element.onclick = () => onGroupSelect(group.id)
     }
@@ -129,47 +184,73 @@ export default function MapComponent({
       markers.current.get(id)?.remove()
       markers.current.delete(id)
     }
-  }, [catalog.data, catalog.now, onGroupSelect, resolvedTheme, selectedGroup])
+  }, [points, onGroupSelect, selected])
 
-  const selected = catalog.data?.groups.find(
-    (item) => item.id === selectedGroup,
-  )
-  const selectedFreshness = positionFreshness(
-    selected?.position ?? null,
-    catalog.data?.policy ?? null,
-    catalog.now,
-  )
-  const selectedVisible =
-    selectedFreshness === "recent" || selectedFreshness === "aging"
-  const latitude = selectedVisible ? selected?.position?.latitude : undefined
-  const longitude = selectedVisible ? selected?.position?.longitude : undefined
+  const latitude = selected?.point?.latitude
+  const longitude = selected?.point?.longitude
   useEffect(() => {
     if (latitude === undefined || longitude === undefined) return
+    if (map.current && mapContainer.current && viewport.current)
+      align(map.current, mapContainer.current, viewport.current)
     map.current?.flyTo({
       center: [longitude, latitude],
-      zoom: 15,
+      zoom: 15.8,
       essential: false,
     })
-  }, [selectedGroup, latitude, longitude, resolvedTheme])
+  }, [selected?.group.id, latitude, longitude])
 
-  if (!env.NEXT_PUBLIC_MAPBOX_TOKEN)
-    return (
-      <div className="flex h-full items-center justify-center bg-[#161318]/5 p-4 text-center text-sm dark:bg-white/5">
-        La carte est indisponible. Consulte les groupes et leurs dernières
-        positions dans la liste.
-      </div>
-    )
+  function fit() {
+    const instance = map.current
+    if (!instance) return
+    if (!points.length) {
+      instance.flyTo({ center, zoom: 14.6, bearing: 0, pitch: 0 })
+      return
+    }
+    const bounds = new mapboxgl.LngLatBounds()
+    for (const { point } of points)
+      if (point) bounds.extend([point.longitude, point.latitude])
+    const inset = instance.getPadding()
+    instance.fitBounds(bounds, {
+      maxZoom: 16,
+      padding: {
+        top: (inset.top ?? 0) + 80,
+        bottom: (inset.bottom ?? 0) + 64,
+        left: (inset.left ?? 0) + 60,
+        right: (inset.right ?? 0) + 60,
+      },
+      retainPadding: false,
+      duration: 600,
+    })
+  }
+
   return (
     <>
-      <div ref={mapContainer} className="h-full w-full" />
-      {error && (
-        <p
-          role="status"
-          className="absolute top-4 right-14 left-4 rounded-md bg-[#faf6ea] p-3 text-sm shadow dark:bg-[#1e1b21]"
-        >
-          {error}
-        </p>
-      )}
+      {canLoad && <div ref={mapContainer} className="om-canvas" />}
+      <div ref={viewport} className="om-viewport">
+        {error || !canLoad ? (
+          <p role="status" className="om-warning">
+            {unavailable}
+          </p>
+        ) : (
+          <button
+            type="button"
+            className="om-center"
+            onClick={fit}
+            aria-label={
+              points.length
+                ? "Cadrer les groupes repérés"
+                : "Recentrer sur Pointe-à-Pitre"
+            }
+          >
+            {points.length ? (
+              <Focus aria-hidden="true" size={18} />
+            ) : (
+              <MapPin aria-hidden="true" size={18} />
+            )}
+            {points.length ? "Tout cadrer" : "Pointe-à-Pitre"}
+          </button>
+        )}
+      </div>
     </>
   )
 }

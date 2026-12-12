@@ -3,17 +3,11 @@ import { ArrowRight, ArrowUpRight, Search } from "lucide-react"
 
 import type { PublicGroup } from "@omasla/convex"
 
+import { normalize as searchKey } from "./map/explorer"
+
 export type DirectoryEntry = Pick<PublicGroup, "id" | "title">
 export function groupHref(group: DirectoryEntry) {
   return "/map?groupe=" + encodeURIComponent(group.id)
-}
-
-function searchKey(value: string) {
-  return value
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]/g, "")
 }
 
 export function GroupFinder({ groups }: { groups?: DirectoryEntry[] }) {

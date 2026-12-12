@@ -1,90 +1,283 @@
 "use client"
 
-import type { Id } from "@omasla/convex"
+import { useEffect, useRef } from "react"
+import {
+  ArrowLeft,
+  ChevronDown,
+  ChevronUp,
+  List,
+  MapPinOff,
+  Minus,
+  Search,
+  X,
+} from "lucide-react"
 
+import type { PublicGroup } from "@omasla/convex"
+
+import type { Filter, Results } from "./explorer"
 import type { CatalogState } from "~/hooks/usePublicCatalog"
-import { AddPositionButton } from "./add-position-button"
-import { GroupCard } from "./group-card"
+import { GroupCard, GroupRow } from "./group-card"
 import { SponsorBlock } from "./sponsor-block"
 
+export type Panel = "closed" | "open" | "large"
+
 interface SidebarProps {
-  isOpen: boolean
-  selectedGroup: Id<"groups"> | null
+  panel: Panel
+  setPanel: (state: Panel) => void
+  results: Results
+  query: string
+  onQuery: (value: string) => void
+  filter: Filter
+  onFilter: (filter: Filter) => void
   unknownGroup: boolean
-  onGroupSelect: (groupId: Id<"groups">) => void
+  onGroupSelect: (id?: PublicGroup["id"]) => void
+  onObserve: () => void
   catalog: CatalogState
 }
 
+const filters = [
+  ["all", "Tous"],
+  ["seen", "Repérés"],
+  ["live", "En direct"],
+] as const
+
 export function Sidebar({
-  isOpen,
-  selectedGroup,
+  panel,
+  setPanel,
+  results,
+  query,
+  onQuery,
+  filter,
+  onFilter,
   unknownGroup,
   onGroupSelect,
+  onObserve,
   catalog,
 }: SidebarProps) {
-  const data = catalog.data
+  const { selected, visible, counts } = results
+  const input = useRef<HTMLInputElement>(null)
+  const directory = useRef<HTMLDivElement>(null)
+  const back = useRef<HTMLButtonElement>(null)
+  const toggle = useRef<HTMLButtonElement>(null)
+  const top = useRef<number | null>(null)
+  const dragged = useRef(false)
+  const returnTo = useRef<HTMLButtonElement>(null)
+  const wasSelected = useRef<string | undefined>(undefined)
+  const open = panel !== "closed"
+  const large = panel === "large"
+  const detail = selected?.group.id
+  useEffect(() => {
+    if (!open) return
+    if (detail) back.current?.focus({ preventScroll: true })
+    else if (wasSelected.current)
+      (returnTo.current ?? toggle.current)?.focus({ preventScroll: true })
+    wasSelected.current = detail
+  }, [open, detail])
+  useEffect(() => {
+    if (directory.current) directory.current.scrollTop = 0
+  }, [filter, query])
+  const noMatches = query.trim() && counts.all === 0
+  function reset() {
+    onFilter("all")
+    onQuery("")
+    input.current?.focus()
+  }
+
   return (
     <aside
       id="groupes"
       aria-label="Groupes"
-      hidden={!isOpen}
-      className="flex h-[max(20rem,54dvh)] max-h-[70%] w-full shrink-0 flex-col overflow-y-auto border-t border-current/15 min-[34rem]:h-full min-[34rem]:max-h-full min-[34rem]:w-72 min-[34rem]:border-t-0 min-[34rem]:border-r sm:w-80 lg:w-96"
+      className="om-panel"
+      onKeyDown={(event) => {
+        if (event.key !== "Escape") return
+        event.preventDefault()
+        if (selected) onGroupSelect()
+        else if (query) reset()
+        else {
+          setPanel("closed")
+          toggle.current?.focus()
+        }
+      }}
     >
-      {isOpen && (
-        <>
-          <div className="shrink-0 border-b border-current/15 px-5 py-3 lg:py-4">
-            <h2 className="flex items-center gap-3 font-['Mas_Display',sans-serif] text-2xl uppercase">
-              Groupes
-              {data && (
-                <span className="font-sans text-sm font-bold text-[#5120b1] tabular-nums dark:text-[#c6b4ff]">
-                  {data.groups.length}
-                </span>
-              )}
-            </h2>
-            {!catalog.online && (
-              <p
-                role="status"
-                className="text-xs text-amber-800 dark:text-amber-300"
+      <div className="om-panel-head">
+        <button
+          type="button"
+          className="om-grip"
+          aria-label={large ? "Réduire le panneau" : "Agrandir le panneau"}
+          aria-expanded={large}
+          onClick={(e) => {
+            if (!e.detail || !dragged.current)
+              setPanel(large ? "open" : "large")
+          }}
+          onPointerDown={(e) => {
+            dragged.current = false
+            top.current = e.clientY
+            e.currentTarget.setPointerCapture(e.pointerId)
+          }}
+          onPointerCancel={() => {
+            top.current = null
+          }}
+          onPointerUp={(e) => {
+            if (top.current === null) return
+            const dy = e.clientY - top.current
+            top.current = null
+            if (Math.abs(dy) < 25) return
+            dragged.current = true
+            setPanel(dy < 0 ? "large" : large ? "open" : "closed")
+          }}
+        >
+          {large ? (
+            <ChevronDown size={18} aria-hidden="true" />
+          ) : (
+            <ChevronUp size={18} aria-hidden="true" />
+          )}
+        </button>
+        {selected && open && (
+          <button
+            ref={back}
+            type="button"
+            className="om-back"
+            onClick={() => onGroupSelect()}
+          >
+            <ArrowLeft aria-hidden="true" size={19} /> Groupes
+          </button>
+        )}
+        <h1 className={selected && open ? "sr-only" : undefined}>
+          Carte des groupes
+        </h1>
+        <button
+          ref={toggle}
+          type="button"
+          className="om-fold"
+          aria-controls="om-body"
+          aria-expanded={open}
+          aria-label="Afficher ou masquer les groupes"
+          onClick={() => setPanel(open ? "closed" : "open")}
+        >
+          {open ? (
+            <Minus size={20} aria-hidden="true" />
+          ) : (
+            <>
+              <List size={20} aria-hidden="true" />{" "}
+              {selected?.group.title ?? "Groupes"}
+            </>
+          )}
+        </button>
+      </div>
+      <div id="om-body" hidden={!open}>
+        {!catalog.online && (
+          <p role="status" className="om-notice">
+            {catalog.data
+              ? "Hors ligne. Derniers points reçus, partage suspendu."
+              : "Connexion à l’annuaire…"}
+          </p>
+        )}
+        {selected && (
+          <GroupCard entry={selected} now={catalog.now} onObserve={onObserve} />
+        )}
+        <div className="om-list" hidden={!!selected}>
+          <div className="om-search">
+            <Search size={20} aria-hidden="true" />
+            <input
+              ref={input}
+              type="search"
+              autoComplete="off"
+              placeholder="Chercher un groupe"
+              aria-label="Chercher un groupe"
+              value={query}
+              onFocus={() => setPanel("large")}
+              onChange={(event) => onQuery(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" && visible.length === 1 && visible[0])
+                  onGroupSelect(visible[0].group.id)
+                if (event.key === "ArrowDown") {
+                  event.preventDefault()
+                  directory.current?.querySelector("button")?.focus()
+                }
+              }}
+            />
+            {query && (
+              <button
+                type="button"
+                aria-label="Effacer la recherche"
+                onClick={() => {
+                  onQuery("")
+                  input.current?.focus()
+                }}
               >
-                {data
-                  ? "Hors ligne — dernières données reçues. Les déclarations sont suspendues."
-                  : "Connexion au serveur en cours. Les groupes apparaîtront après un premier chargement."}
-              </p>
+                <X size={18} aria-hidden="true" />
+              </button>
             )}
+          </div>
+          <div
+            className="om-filters"
+            role="group"
+            aria-label="Filtrer les groupes"
+          >
+            {filters.map(([id, label]) => (
+              <button
+                type="button"
+                key={id}
+                aria-pressed={filter === id}
+                onClick={() => onFilter(id)}
+              >
+                {label} {catalog.data && <span>{counts[id]}</span>}
+              </button>
+            ))}
+          </div>
+          <div className="om-directory" ref={directory}>
             {unknownGroup && (
-              <p role="status" className="text-sm font-bold">
+              <p role="status" className="om-notice">
                 Groupe introuvable. Choisis un groupe dans la liste.
               </p>
             )}
-            <p className="mt-1 text-xs leading-4 text-current/75">
-              L’itinéraire mène au dernier point connu. Le groupe peut avoir
-              bougé.
-            </p>
-          </div>
-          <div className="min-h-24 flex-1 divide-y divide-current/15 overflow-y-auto overscroll-contain">
-            {!data ? (
-              <p className="p-5 text-sm">Chargement des groupes…</p>
-            ) : data.groups.length === 0 ? (
-              <p className="p-5 text-sm">Aucun groupe référencé.</p>
-            ) : (
-              data.groups.map((group) => (
-                <GroupCard
-                  key={group.id}
-                  group={group}
-                  policy={data.policy}
-                  now={catalog.now}
-                  isSelected={group.id === selectedGroup}
-                  onClick={() => onGroupSelect(group.id)}
-                />
-              ))
+            {catalog.data && (
+              <div role="status">
+                <span className="sr-only">{visible.length} résultats</span>
+                {visible.length === 0 ? (
+                  <div className="om-none">
+                    <MapPinOff aria-hidden="true" size={26} />
+                    <p>
+                      {!catalog.data.groups.length
+                        ? "Aucun groupe référencé pour l’instant."
+                        : noMatches
+                          ? "Aucun groupe ne correspond à ta recherche."
+                          : filter === "live"
+                            ? "Aucun direct pour le moment."
+                            : "Pas de position récente pour le moment."}
+                    </p>
+                    {(query || filter !== "all") && (
+                      <button type="button" onClick={reset}>
+                        Voir tous les groupes
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  !counts.seen && (
+                    <p className="om-quiet">
+                      <MapPinOff aria-hidden="true" size={17} />{" "}
+                      {query
+                        ? "Pas de position récente pour cette recherche."
+                        : "Aucun groupe repéré pour le moment."}
+                    </p>
+                  )
+                )}
+              </div>
             )}
-          </div>
-          <div className="shrink-0 border-t border-current/15 px-5 pt-1 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+            {visible.map((entry) => (
+              <GroupRow
+                key={entry.group.id}
+                entry={entry}
+                onSelect={(button) => {
+                  returnTo.current = button
+                  onGroupSelect(entry.group.id)
+                }}
+              />
+            ))}
             <SponsorBlock />
-            <AddPositionButton catalog={catalog} />
           </div>
-        </>
-      )}
+        </div>
+      </div>
     </aside>
   )
 }

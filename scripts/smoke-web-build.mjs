@@ -58,6 +58,7 @@ try {
     "/",
     "/map",
     "/map?groupe=inconnu",
+    "/map?declaration=1",
     "/login",
     "/admin",
     "/contact",
@@ -73,6 +74,15 @@ try {
       assert.match(body, /action="\/map"/)
       assert.match(body, /href="\/contact"/)
       assert.match(body, /src="\/mas\/logotype-nuit.svg"/)
+      assert.match(body, /id="appli-exemple"/)
+      assert.match(body, /href="\/map\?declaration=1"/)
+      assert.match(body, /iPhone &amp; Android/)
+      assert.doesNotMatch(body, /6740550162/)
+    } else if (path.startsWith("/map")) {
+      const body = await page.text()
+      assert.match(body, /aria-label="Filtrer les groupes"/)
+      assert.match(body, /aria-label="Ajouter une position"/)
+      assert.match(body, /aria-label="Carte des groupes"/)
     } else if (path === "/admin")
       assert.match(await page.text(), /Connexion requise/)
     else if (
@@ -92,6 +102,18 @@ try {
       if (path === "/politique-de-confidentialite")
         assert.match(body, /arrière-plan/)
     } else await page.body?.cancel()
+  }
+  for (const asset of [
+    "mas-en-mouvement.webp",
+    "pointe-a-pitre.svg",
+    "percussions.webp",
+    "logotype-jour.svg",
+    "dm-sans.woff2",
+    "yellowtail.woff2",
+  ]) {
+    const file = await request("/mas/" + asset, 200)
+    assert.match(file.headers.get("content-type") ?? "", /^(image|font)\//)
+    await file.body?.cancel()
   }
   await request("/page-introuvable-qa", 404)
   const providers = await request("/api/auth/providers", 200)
