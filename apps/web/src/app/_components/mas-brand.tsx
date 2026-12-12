@@ -1,12 +1,26 @@
-export function MasBrand({ night = false }: { night?: boolean }) {
+function Logo({ compact }: { compact: boolean }) {
+  const name = compact ? "carre" : "bascule"
+  const file = "/mas/" + name + ".svg"
+  return (
+    <svg
+      className={"mas-" + name}
+      viewBox={compact ? "40 45 1180 1180" : "-6 124 1534 724"}
+      fillRule="evenodd"
+      aria-hidden="true"
+    >
+      {!compact && <use href={file + "#encre"} fill="var(--omasla-encre)" />}
+      <use href={file + "#o"} fill="var(--omasla-o)" />
+      <use href={file + "#mas"} fill="var(--omasla-mas)" />
+      <use href={file + "#la"} fill="var(--omasla-la)" />
+    </svg>
+  )
+}
+
+export function MasBrand() {
   return (
     <a className="mas-brand" href="/" aria-label="Omasla, accueil">
-      <img
-        src={night ? "/mas/logotype-nuit.svg" : "/mas/logotype-jour.svg"}
-        width={552}
-        height={132}
-        alt="Omasla"
-      />
+      <Logo compact />
+      <Logo compact={false} />
     </a>
   )
 }

@@ -9,7 +9,7 @@ export function MasFooter() {
       <p className="mas-signature">
         Tambouriné avec ❤️ par <a href="https://marvinl.com">MarvinL.com</a>
       </p>
-      <MasBrand night />
+      <MasBrand />
       <nav aria-label="Liens utiles">
         <a href="/contact">Contact</a>
         <a href="/politique-de-confidentialite">Confidentialité</a>

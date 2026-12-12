@@ -1,5 +1,8 @@
 import type { ConfigContext, ExpoConfig } from "expo/config"
 
+const iconForeground = "./assets/icon-foreground.png"
+const iconBackground = "#361097"
+
 // EAS provides the profile on the worker, after loading the project's variables.
 const profile = process.env.EAS_BUILD_PROFILE
 if (profile === "preview" || profile === "beta") {
@@ -55,8 +58,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       ? { config: { googleMaps: { apiKey: process.env.GOOGLE_MAPS_API_KEY } } }
       : {}),
     adaptiveIcon: {
-      foregroundImage: "./assets/icon.png",
-      backgroundColor: "#f7f4ee",
+      foregroundImage: iconForeground,
+      backgroundColor: iconBackground,
     },
   },
   web: { bundler: "metro", output: "single", favicon: "./assets/icon.png" },
@@ -73,9 +76,10 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     [
       "expo-splash-screen",
       {
-        image: "./assets/icon.png",
-        imageWidth: 180,
-        backgroundColor: "#f7f4ee",
+        image: iconForeground,
+        // The adaptive foreground includes padding, leaving a 129 dp mark.
+        imageWidth: 288,
+        backgroundColor: iconBackground,
       },
     ],
     [
