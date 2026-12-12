@@ -1232,17 +1232,24 @@
     font-size: clamp(37px, 9vw, 54px);
   }
 }
+@media (max-width: 410px) {
+  .mas-actions {
+    gap: 12px;
+  }
+  .mas-actions .mas-link {
+    padding-inline: 1.05em;
+  }
+  .mas-actions .mas-inline svg {
+    display: none;
+  }
+}
 @media (max-width: 380px) {
   .mas-nav .mas-map-link {
     padding: 0.72rem 0.95rem;
     font-size: 13px;
   }
-  .mas-map-link svg,
-  .mas-actions .mas-inline svg {
+  .mas-map-link svg {
     display: none;
-  }
-  .mas-actions {
-    gap: 12px;
   }
   .mas-actions .mas-link,
   .mas-actions .mas-inline {
