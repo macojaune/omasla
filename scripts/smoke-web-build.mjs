@@ -57,6 +57,7 @@ try {
   for (const path of [
     "/",
     "/map",
+    "/map?groupe=inconnu",
     "/login",
     "/admin",
     "/contact",
@@ -66,7 +67,14 @@ try {
   ]) {
     const page = await request(path, 200)
     assert.match(page.headers.get("content-type") ?? "", /^text\/html/, path)
-    if (path === "/admin") assert.match(await page.text(), /Connexion requise/)
+    if (path === "/") {
+      const body = await page.text()
+      assert.match(body, /aria-label="Chercher un groupe"/)
+      assert.match(body, /action="\/map"/)
+      assert.match(body, /href="\/contact"/)
+      assert.match(body, /src="\/mas\/logotype-nuit.svg"/)
+    } else if (path === "/admin")
+      assert.match(await page.text(), /Connexion requise/)
     else if (
       path === "/contact" ||
       path === "/suppression-de-compte" ||

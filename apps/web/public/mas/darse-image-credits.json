@@ -1,0 +1,60 @@
+{
+  "description": "Illustration nocturne générée, non photographie documentaire. Implantation et repères inspirés des références suivantes ; détails architecturaux et activité interprétés.",
+  "asset": {
+    "id": "img_946a55a9f26140519d0b4352e2716c38",
+    "originalSha256": "6ed87293a8ea7a82765350a766b63095caff4fc52272baf9fb7204d07dd740e5",
+    "width": 1536,
+    "height": 1024,
+    "processing": "WebP qualité 90",
+    "previous": "img_9a84302fecec4c3585f2039dfc510041",
+    "style": "img_9a84302fecec4c3585f2039dfc510041",
+    "path": "/mas/darse-night-halle.webp",
+    "selection": "Première variante avec la halle au premier plan à droite, choisie le 2 octobre 2026 plutôt que la variante avec la route."
+  },
+  "geography": {
+    "files": [
+      "darse-osm-raw.json",
+      "darse-osm-reference.geojson",
+      "darse-osm-query.txt",
+      "darse-osm-plan.png"
+    ],
+    "attribution": "© OpenStreetMap contributors",
+    "license": "ODbL 1.0",
+    "license_url": "https://www.openstreetmap.org/copyright",
+    "timestamp_osm_base": "2026-10-01T20:31:21Z",
+    "retrieved": "2026-10-01 America/Guadeloupe",
+    "note": "Raw Overpass geometry and tags preserved. GeoJSON conversion does not infer heights. PNG is a derived control plan with conventional strokes and water fill closed outside the bbox; not an orthophoto or a survey.",
+    "source": "Fichiers de référence archivés dans apps/nextjs/public/homepage de la branche feat/homepage-darse-image (f4a40a8)."
+  },
+  "photos": [
+    {
+      "file": "darse-quai-filo-gen.jpg",
+      "author": "Filo gèn' / © 2020 Studio lab 1",
+      "date": "2019-12-23",
+      "license": "CC BY-SA 4.0 (chosen among offered licenses)",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "page": "https://commons.wikimedia.org/wiki/File:Darse_Pointe-%C3%A0-Pitre.jpg",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/b/b7/Darse_Pointe-%C3%A0-Pitre.jpg",
+      "bytes": 5175889,
+      "sha256": "fa68f98944c62d1025343347faa41be76e542991b85bd6aceae770a287f8ec15",
+      "retrieved": "2026-10-01 America/Guadeloupe",
+      "visually_inspected": true,
+      "changes": "None: downloaded original; viewer may downscale its preview."
+    },
+    {
+      "file": "darse-esplanade-lplt-2013.jpg",
+      "author": "LPLT",
+      "date": "2013-05-31",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "page": "https://commons.wikimedia.org/wiki/File:Place_de_la_Victoire_de_Pointe-%C3%A0-Pitre.JPG",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/3/3f/Place_de_la_Victoire_de_Pointe-%C3%A0-Pitre.JPG",
+      "bytes": 1574941,
+      "sha256": "6379dfbc6dc499426b3b780e42c972b732d62ca29735eef23b77b84d2337d3f2",
+      "retrieved": "2026-10-01 America/Guadeloupe",
+      "visually_inspected": true,
+      "changes": "None: downloaded original; viewer may downscale its preview."
+    }
+  ],
+  "note": "Photos utilisées comme références visuelles et architecturales, non affichées dans la hero. Les licences indiquées sont celles des sources."
+}

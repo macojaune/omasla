@@ -26,7 +26,7 @@ export default function MapComponent({
 }: MapComponentProps) {
   const mapContainer = useRef<HTMLDivElement>(null)
   const map = useRef<mapboxgl.Map | null>(null)
-  const markers = useRef<mapboxgl.Marker[]>([])
+  const markers = useRef(new Map<Id<"groups">, mapboxgl.Marker>())
   const { resolvedTheme } = useTheme()
   const [error, setError] = useState<string | null>(null)
 
@@ -43,6 +43,9 @@ export default function MapComponent({
       zoom: 14,
     })
     map.current = instance
+    const mountedMarkers = markers.current
+    const resize = new ResizeObserver(() => instance.resize())
+    resize.observe(mapContainer.current)
     instance.addControl(new mapboxgl.NavigationControl())
     // Geolocation is requested only if the visitor presses this control.
     instance.addControl(
@@ -58,8 +61,9 @@ export default function MapComponent({
     )
     instance.on("load", () => setError(null))
     return () => {
-      markers.current.forEach((marker) => marker.remove())
-      markers.current = []
+      resize.disconnect()
+      mountedMarkers.forEach((marker) => marker.remove())
+      mountedMarkers.clear()
       instance.remove()
       map.current = null
     }
@@ -68,8 +72,9 @@ export default function MapComponent({
   useEffect(() => {
     const instance = map.current
     if (!instance) return
-    markers.current.forEach((marker) => marker.remove())
-    markers.current = []
+    // Keep the marker buttons mounted across clock ticks and selection changes
+    // so keyboard users retain focus while the position is still visible.
+    const obsolete = new Set(markers.current.keys())
     for (const group of catalog.data?.groups ?? []) {
       const freshness = positionFreshness(
         group.position,
@@ -84,10 +89,24 @@ export default function MapComponent({
         !Number.isFinite(position.latitude)
       )
         continue
-      const element = document.createElement("button")
-      element.type = "button"
+      obsolete.delete(group.id)
+      let marker = markers.current.get(group.id)
+      if (!marker) {
+        const button = document.createElement("button")
+        button.type = "button"
+        button.className =
+          "rounded-lg border border-[#faf6ea] bg-[#161318] px-3 py-2 text-sm font-bold text-[#faf6ea] shadow-md focus-visible:z-10 focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[#5120b1] aria-pressed:z-[1] aria-pressed:border-[#161318] aria-pressed:bg-[#c6b4ff] aria-pressed:text-[#161318] aria-pressed:ring-2 aria-pressed:ring-[#161318] data-[aging=true]:border-amber-800 data-[aging=true]:bg-amber-100 data-[aging=true]:text-amber-950 data-[aging=true]:opacity-75"
+        marker = new mapboxgl.Marker({ element: button })
+          .setLngLat([position.longitude, position.latitude])
+          .addTo(instance)
+        markers.current.set(group.id, marker)
+      } else {
+        marker.setLngLat([position.longitude, position.latitude])
+      }
+      const element = marker.getElement()
+      element.setAttribute("aria-pressed", String(group.id === selectedGroup))
+      element.dataset.aging = String(freshness === "aging")
       element.textContent = group.title
-      element.className = `rounded-md border px-3 py-2 text-sm font-semibold shadow ${freshness === "aging" ? "border-amber-700 bg-amber-100 text-amber-950 opacity-70" : "border-purple-900 bg-purple-700 text-white"}`
       const source =
         position.source === "community"
           ? "Public"
@@ -104,14 +123,13 @@ export default function MapComponent({
         "aria-label",
         `${group.title} — ${detail.textContent}, ${freshness === "aging" ? "position ancienne" : "position récente"}`,
       )
-      element.addEventListener("click", () => onGroupSelect(group.id))
-      markers.current.push(
-        new mapboxgl.Marker({ element })
-          .setLngLat([position.longitude, position.latitude])
-          .addTo(instance),
-      )
+      element.onclick = () => onGroupSelect(group.id)
     }
-  }, [catalog.data, catalog.now, onGroupSelect, resolvedTheme])
+    for (const id of obsolete) {
+      markers.current.get(id)?.remove()
+      markers.current.delete(id)
+    }
+  }, [catalog.data, catalog.now, onGroupSelect, resolvedTheme, selectedGroup])
 
   const selected = catalog.data?.groups.find(
     (item) => item.id === selectedGroup,
@@ -136,7 +154,7 @@ export default function MapComponent({
 
   if (!env.NEXT_PUBLIC_MAPBOX_TOKEN)
     return (
-      <div className="bg-muted flex h-full min-h-64 items-center justify-center p-8 text-center text-sm">
+      <div className="flex h-full items-center justify-center bg-[#161318]/5 p-4 text-center text-sm dark:bg-white/5">
         La carte est indisponible. Consulte les groupes et leurs dernières
         positions dans la liste.
       </div>
@@ -147,7 +165,7 @@ export default function MapComponent({
       {error && (
         <p
           role="status"
-          className="bg-background absolute top-4 right-4 left-4 rounded-md p-3 text-sm shadow"
+          className="absolute top-4 right-14 left-4 rounded-md bg-[#faf6ea] p-3 text-sm shadow dark:bg-[#1e1b21]"
         >
           {error}
         </p>

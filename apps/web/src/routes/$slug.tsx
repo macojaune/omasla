@@ -1,9 +1,12 @@
 import { createFileRoute, notFound } from "@tanstack/react-router"
 import { createServerFn } from "@tanstack/react-start"
 import matter from "gray-matter"
+import { Map } from "lucide-react"
 import { marked } from "marked"
 import { z } from "zod"
 
+import { MasBrand } from "~/app/_components/mas-brand"
+import { MasFooter } from "~/app/_components/mas-footer"
 import { ContactForm, DeletionForm } from "~/app/contact-forms"
 import contact from "~/content/contact.md?raw"
 import legal from "~/content/mentions-legales.md?raw"
@@ -57,42 +60,24 @@ function LegalPage() {
   const { title, date, html } = Route.useLoaderData()
   const { slug } = Route.useParams()
   return (
-    <main className="mx-auto max-w-3xl px-6 pt-8 pb-20 sm:px-10">
-      <nav className="mb-10 flex items-center justify-between border-b pb-5">
-        <a href="/" className="text-xl font-bold tracking-tight">
-          Omasla
-        </a>
-        <a
-          href="/map"
-          className="text-sm font-semibold underline underline-offset-4"
-        >
-          Voir la carte
+    <div className="mas-site">
+      <nav className="mas-nav" aria-label="Navigation principale">
+        <MasBrand />
+        <a href="/map" className="mas-link mas-map-link ml-auto">
+          <Map size={19} aria-hidden="true" /> Voir la carte
         </a>
       </nav>
-      <h1 className="mb-4 text-3xl font-bold tracking-tight sm:text-4xl">
-        {title}
-      </h1>
-      {date && (
-        <p className="text-muted-foreground mb-8 text-sm">
-          Mise à jour du {date}
-        </p>
-      )}
-      <article
-        className="space-y-4 leading-7 [&_a]:font-medium [&_a]:underline [&_a]:underline-offset-4 [&_h2]:mt-9 [&_h2]:text-xl [&_h2]:font-semibold [&_li]:mb-3 [&_ul]:list-disc [&_ul]:pl-5"
-        dangerouslySetInnerHTML={{ __html: html }}
-      />
-      {slug === "contact" && <ContactForm />}
-      {slug === "suppression-de-compte" && <DeletionForm />}
-      {slug !== "politique-de-confidentialite" && (
-        <footer className="mt-10 border-t pt-5 text-sm">
-          <a
-            className="underline underline-offset-4"
-            href="/politique-de-confidentialite"
-          >
-            Politique de confidentialité
-          </a>
-        </footer>
-      )}
-    </main>
+      <main className="mas-article">
+        <h1>{title}</h1>
+        {date && <p className="mb-8 text-sm">Mise à jour du {date}</p>}
+        <article
+          className="space-y-4 leading-7 [&_a]:font-medium [&_a]:underline [&_a]:underline-offset-4 [&_h2]:mt-9 [&_h2]:text-xl [&_h2]:font-semibold [&_li]:mb-3 [&_ul]:list-disc [&_ul]:pl-5"
+          dangerouslySetInnerHTML={{ __html: html }}
+        />
+        {slug === "contact" && <ContactForm />}
+        {slug === "suppression-de-compte" && <DeletionForm />}
+      </main>
+      <MasFooter />
+    </div>
   )
 }

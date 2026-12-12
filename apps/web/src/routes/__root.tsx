@@ -14,11 +14,10 @@ import appCss from "~/app/globals.css?url"
 import { env } from "~/env"
 import { TRPCReactProvider } from "~/trpc/react"
 
-const title = "Omasla - Trouve tes groupes de carnaval préférés sans effort"
+const title = "Omasla · Les groupes du carnaval de Guadeloupe"
 const description =
-  "Suis tes groupes de carnaval préférés en temps réel dans Pointe-à-Pitre."
-const socialImage = new URL("/omasla-og-image.png", env.NEXT_PUBLIC_APP_URL)
-  .href
+  "Cherche ton groupe et retrouve sa dernière position partagée dans les rues de Pointe-à-Pitre."
+const socialImage = new URL("/mas/partage.png", env.NEXT_PUBLIC_APP_URL).href
 
 export const Route = createRootRoute({
   head: () => ({
@@ -35,7 +34,11 @@ export const Route = createRootRoute({
       { name: "twitter:creator", content: "@macojaune" },
       { name: "twitter:image", content: socialImage },
     ],
-    links: [{ rel: "stylesheet", href: appCss }],
+    links: [
+      { rel: "stylesheet", href: appCss },
+      { rel: "apple-touch-icon", href: "/mas/apple-touch-icon.png" },
+      { rel: "icon", href: "/mas/signe.svg", type: "image/svg+xml" },
+    ],
   }),
   shellComponent: Document,
   notFoundComponent: () => (
