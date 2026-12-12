@@ -151,10 +151,25 @@
 }
 .demo-credit {
   position: absolute;
-  right: 4%;
+  left: 4%;
   bottom: 28%;
-  font: 600 2.7cqw Arial;
-  background: #fff9;
+  padding: 0.6cqw 1cqw;
+  font:
+    600 max(8px, 3.6cqw) Arial,
+    sans-serif;
+  background: #fffdf9eb;
+}
+.demo-display:has(.demo-add) + .demo-credit {
+  bottom: 48%;
+}
+.demo-glass a.demo-credit {
+  pointer-events: auto;
+  text-decoration: underline;
+}
+.demo-glass a.demo-credit::after {
+  content: "";
+  position: absolute;
+  inset: -6px 0;
 }
 .demo-glass .demo-locate {
   position: absolute;

@@ -216,12 +216,7 @@ function Discover({ canSubscribe }: { canSubscribe: boolean }) {
         <div className="mas-model">
           <AppPreview screen={screen} onScreenChange={setScreen} />
         </div>
-        <small>
-          Démo interactive · positions fictives
-          <a href="https://www.openstreetmap.org/copyright">
-            Plan © OpenStreetMap
-          </a>
-        </small>
+        <small>Démo interactive · positions fictives</small>
       </div>
     </section>
   )

@@ -145,7 +145,6 @@
 .mas-site a.mas-inline,
 .mas-beta a,
 .mas-privacy a,
-.mas-stage a,
 .mas-photo a,
 .mas-signature a {
   text-decoration: underline 0.1em;
@@ -508,10 +507,6 @@
   color: white;
   text-align: center;
 }
-.mas-stage a {
-  display: block;
-  padding: 5px;
-}
 .mas-directory,
 .mas-help {
   padding: var(--space) var(--edge);
@@ -844,12 +839,24 @@
   justify-content: space-between;
   align-items: center;
 }
-.mas-newsletter .mas-kicker,
-.mas-site .mas-newsletter em,
+.mas-newsletter h2 {
+  font-size: clamp(2.5rem, 6.6vw, 5.75rem);
+  margin-bottom: 0.42em;
+}
+.mas-newsletter h2 span {
+  position: relative;
+  display: inline-block;
+}
+.mas-newsletter h2 svg {
+  position: absolute;
+  top: 100%;
+  left: -2%;
+  width: 104%;
+}
+.mas-newsletter h2 svg,
 .mas-site .mas-confirmation em {
   color: var(--sun);
 }
-.mas-newsletter h2,
 .mas-confirmation h2 {
   font-size: clamp(42px, 4.65vw, 76px);
   margin: 0.24em 0 0.62em;
@@ -1109,6 +1116,9 @@
   .mas-newsletter {
     grid-template-columns: minmax(0, 1fr);
     gap: 26px;
+  }
+  .mas-newsletter h2 {
+    font-size: clamp(2.5rem, 12.5vw, 4.5rem);
   }
   .mas-nav {
     gap: 12px;

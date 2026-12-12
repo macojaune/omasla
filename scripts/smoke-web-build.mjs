@@ -75,6 +75,8 @@ try {
       assert.match(body, /href="\/contact"/)
       assert.match(body, /src="\/mas\/logotype-nuit.svg"/)
       assert.match(body, /id="appli-exemple"/)
+      assert.match(body, /class="demo-credit">© OpenStreetMap/)
+      assert.doesNotMatch(body, /Plan © OpenStreetMap/)
       assert.match(body, /id="newsletter-confirmee"/)
       assert.match(body, /Tambouriné avec ❤️ par/)
       assert.match(body, /src="\/mas\/carnaval-2023-mco03907.webp"/)

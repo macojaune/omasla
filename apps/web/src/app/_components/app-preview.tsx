@@ -91,7 +91,6 @@ function PreviewMap({ add }: { add: boolean }) {
         </span>
       ))}
       <LocateFixed className="demo-locate" />
-      <span className="demo-credit">© OpenStreetMap</span>
       {add ? (
         <div className="demo-add">
           <b>Ajouter une position</b>
@@ -144,6 +143,7 @@ interface AppPreviewProps {
 }
 
 export function AppPreview({ screen, onScreenChange }: AppPreviewProps) {
+  const hasMap = screen === "map" || screen === "add"
   return (
     <div className="demo-phone" aria-hidden={!onScreenChange}>
       <div className="demo-glass">
@@ -154,7 +154,7 @@ export function AppPreview({ screen, onScreenChange }: AppPreviewProps) {
           <BatteryFull />
         </div>
         <div className="demo-display" key={screen} aria-hidden="true">
-          {screen === "map" || screen === "add" ? (
+          {hasMap ? (
             <PreviewMap add={screen === "add"} />
           ) : screen === "me" ? (
             <PreviewProfile />
@@ -162,6 +162,17 @@ export function AppPreview({ screen, onScreenChange }: AppPreviewProps) {
             <PreviewList favorites={screen === "favorites"} />
           )}
         </div>
+        {hasMap &&
+          (onScreenChange ? (
+            <a
+              className="demo-credit"
+              href="https://www.openstreetmap.org/copyright"
+            >
+              © OpenStreetMap
+            </a>
+          ) : (
+            <span className="demo-credit">© OpenStreetMap</span>
+          ))}
         <div
           className="demo-tabs"
           role={onScreenChange ? "group" : undefined}

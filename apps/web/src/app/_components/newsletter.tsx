@@ -39,11 +39,16 @@ export function Newsletter() {
   return (
     <section className="mas-newsletter" aria-labelledby="newsletter-titre">
       <div>
-        <span className="mas-kicker">La newsletter Omasla</span>
         <h2 id="newsletter-titre">
-          On te <em>prévient&nbsp;?</em>
+          L’appli{" "}
+          <span>
+            arrive&#8239;!
+            <svg viewBox="0 0 240 19" fill="currentColor" aria-hidden="true">
+              <path d="M3 11C56 1 173-4 232 6Q240 8 237 11C182 6 127 8 88 12L131 12Q136 13 130 15C89 15 42 17 7 19Q-2 17 3 11Z" />
+            </svg>
+          </span>
         </h2>
-        <p>On t’écrit dès que l’appli est disponible sur iPhone et Android.</p>
+        <p>On t’envoie le lien dès qu’Omasla sort sur iPhone et Android.</p>
       </div>
       {status === "requested" ? (
         <div role="status">
@@ -79,8 +84,8 @@ export function Newsletter() {
           </div>
           <label className="mas-consent">
             <input name="consent" type="checkbox" required disabled={sending} />
-            Je veux recevoir la date de sortie et les nouveautés d’Omasla par
-            e-mail.
+            Je m’inscris à la newsletter pour recevoir la date de sortie et les
+            nouveautés d’Omasla par e-mail.
           </label>
           <p className="mas-privacy">
             Désinscription à tout moment.{" "}
