@@ -587,7 +587,6 @@
   z-index: 3;
   width: min(100%, 36vw, 570px);
   min-width: min(100%, 330px);
-  scroll-margin-top: 100px;
   color: var(--ink);
 }
 .mas-field {
@@ -604,6 +603,7 @@
   outline-offset: 4px;
 }
 .mas-field input[type="search"] {
+  scroll-margin-top: var(--space);
   flex: 1;
   min-width: 0;
   height: 100%;
@@ -1173,6 +1173,10 @@
   .mas-field {
     height: 56px;
     padding: 5px 5px 5px 17px;
+  }
+  .mas-field input[type="search"] {
+    /* The directory heading sits above the #chercher target on mobile. */
+    scroll-margin-top: 10rem;
   }
   .mas-options {
     font-size: 15px;
