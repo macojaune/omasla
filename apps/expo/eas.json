@@ -56,7 +56,8 @@
   "submit": {
     "beta": {
       "ios": {
-        "bundleIdentifier": "com.marvinl.omasla"
+        "bundleIdentifier": "com.marvinl.omasla",
+        "ascAppId": "6740550162"
       },
       "android": {
         "applicationId": "com.marvinl.omasla",
