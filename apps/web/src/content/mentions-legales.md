@@ -14,6 +14,10 @@ Le numéro de TVA de l’éditeur est FR45848364048.
 
 Marvin Londinfer est le directeur de la publication.
 
+## Hébergement
+
+Le Site est hébergé par Hetzner Online GmbH, Industriestr. 25, 91710 Gunzenhausen, Allemagne ([hetzner.com](https://www.hetzner.com/legal/legal-notice)).
+
 ## Nous contacter
 
 [Formulaire de contact](/contact)
