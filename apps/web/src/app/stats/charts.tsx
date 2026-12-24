@@ -53,7 +53,11 @@ export function Calendar() {
             {date(day)} · {days[day]?.length}{" "}
             {days[day]?.length === 1 ? "groupe" : "groupes"}
           </strong>
-          <p>{days[day]?.join(" · ") || "Aucun groupe identifié"}</p>
+          <p>
+            {days[day]?.length
+              ? days[day]?.join(" · ")
+              : "Aucun groupe identifié"}
+          </p>
         </div>
       </div>
     </section>
@@ -101,23 +105,23 @@ function trail(track: Track, t: number) {
 export function Replay() {
   const [night, setNight] = useState(0),
     [solo, focus] = useState(""),
-    [running, play] = useState(false),
+    [playingFrom, play] = useState<number | null>(null),
     [time, seek] = useState(1194)
   const tracks = (shows[night] ?? []).filter((g) => !solo || g.name === solo)
   const minutes = tracks.flatMap((g) => g.frames.map((f) => f.minute)),
     start = Math.min(...minutes),
     end = Math.max(...minutes)
   useEffect(() => {
-    if (!running) return
+    if (playingFrom === null) return
     const origin = performance.now(),
-      initial = time
+      initial = playingFrom
     const timer = window.setInterval(() => {
       const t = initial + (performance.now() - origin) * 0.006
       seek(Math.min(t, end))
-      if (t >= end) play(false)
+      if (t >= end) play(null)
     }, 40)
     return () => window.clearInterval(timer)
-  }, [running, end])
+  }, [playingFrom, end])
   const boxes: number[][] = []
   return (
     <section className="replay">
@@ -129,7 +133,7 @@ export function Replay() {
             key={n}
             aria-pressed={night === i}
             onClick={() => {
-              play(false)
+              play(null)
               focus("")
               setNight(i)
               seek(i ? 1138 : 1194)
@@ -207,10 +211,10 @@ export function Replay() {
         <button
           onClick={() => {
             if (time >= end) seek(start)
-            play(!running)
+            play(playingFrom !== null ? null : time >= end ? start : time)
           }}
         >
-          {running ? "Pause" : time >= end ? "Rejouer" : "Lecture"}
+          {playingFrom !== null ? "Pause" : time >= end ? "Rejouer" : "Lecture"}
         </button>
         <input
           aria-label="Heure de la soirée"
@@ -220,7 +224,7 @@ export function Replay() {
           step={0.01}
           value={time}
           onChange={(e) => {
-            play(false)
+            play(null)
             seek(+e.target.value)
           }}
         />
@@ -231,7 +235,7 @@ export function Replay() {
             key={g.name}
             aria-pressed={solo === g.name}
             onClick={() => {
-              play(false)
+              play(null)
               focus(solo === g.name ? "" : g.name)
               seek(g.frames[0]?.minute ?? start)
             }}
