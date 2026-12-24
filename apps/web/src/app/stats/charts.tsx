@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 
 import { days, shows } from "./season.json"
 import streets from "./streets.svg?url"
@@ -267,6 +267,7 @@ interface Block {
 }
 function tiles(
   items: Block[],
+  ratio: number,
   x = 0,
   y = 0,
   w = 100,
@@ -284,14 +285,26 @@ function tiles(
     sum += next
     n++
   }
-  const dx = w >= h ? (w * sum) / total : 0,
-    dy = w < h ? (h * sum) / total : 0
+  const dx = w * ratio >= h ? (w * sum) / total : 0,
+    dy = w * ratio < h ? (h * sum) / total : 0
   return [
-    ...tiles(items.slice(0, n), x, y, dx || w, dy || h),
-    ...tiles(items.slice(n), x + dx, y + dy, w - dx, h - dy),
+    ...tiles(items.slice(0, n), ratio, x, y, dx || w, dy || h),
+    ...tiles(items.slice(n), ratio, x + dx, y + dy, w - dx, h - dy),
   ]
 }
 export function Groups() {
+  const container = useRef<HTMLDivElement>(null)
+  const [ratio, resize] = useState(1)
+  useEffect(() => {
+    const element = container.current
+    if (!element) return
+    const observer = new ResizeObserver((entries) => {
+      const rect = entries[0]?.contentRect
+      if (rect?.height) resize(rect.width / rect.height)
+    })
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
   const [period, change] = useState(0),
     [selected, select] = useState("")
   const data = Array.from(new Set(days.flat()))
@@ -330,10 +343,11 @@ export function Groups() {
           </button>
         ))}
       </div>
-      <div className="blocks">
-        {tiles(data).map(({ name, dates, x, y, w, h }) => (
+      <div className="blocks" ref={container}>
+        {tiles(data, ratio).map(({ name, dates, x, y, w, h }) => (
           <button
             key={name}
+            title={name + " · " + dates.length + " j"}
             onClick={() => select(name)}
             aria-pressed={current?.name === name}
             style={{

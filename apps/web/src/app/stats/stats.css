@@ -130,14 +130,15 @@
   place-items: center;
 }
 .stats .blocks span {
-  font: 400 min(19cqw, 26cqh, 26px) / 1.1 var(--display);
-  max-width: 95%;
+  font: 400 max(10px, min(23cqw, 25cqh, 26px)) / 1.1 var(--display);
+  max-width: 100%;
+  overflow-wrap: anywhere;
   text-wrap: balance;
 }
 .stats .blocks small {
   display: block;
   font:
-    700 min(18cqw, 22cqh, 14px) / 1.2 "DM Sans",
+    700 max(9px, min(19cqw, 22cqh, 14px)) / 1.2 "DM Sans",
     sans-serif;
 }
 .stats .blocks button:is(:hover, [aria-pressed="true"]) {
@@ -156,6 +157,6 @@
     font-size: 21px;
   }
   .stats .blocks {
-    height: 540px;
+    height: 640px;
   }
 }
