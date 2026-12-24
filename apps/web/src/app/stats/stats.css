@@ -1,0 +1,161 @@
+.stats {
+  width: min(92%, 780px);
+  margin: 55px auto 110px;
+}
+.stats h1,
+.stats h2,
+.stats strong,
+.stats text {
+  font: 400 2rem/1.1 var(--display);
+  text-transform: uppercase;
+}
+.stats h1 {
+  font-size: clamp(60px, 10vw, 112px);
+  color: var(--purple);
+  margin: 14px 0;
+}
+.stats h2 {
+  font-size: clamp(32px, 5vw, 54px);
+  margin: 14px 0;
+}
+.stats header p {
+  font-size: 1.2rem;
+  max-width: 48ch;
+}
+.stats section {
+  margin: 48px 0;
+}
+.stats .season {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-top: 22px;
+}
+.stats .weeks {
+  display: grid;
+  grid-template-columns: 30px repeat(7, 1fr);
+  gap: 5px;
+  text-align: center;
+  align-items: center;
+  flex: 1.3 1 300px;
+}
+.stats .weeks small {
+  font-size: 11px;
+}
+.stats .weeks button {
+  font-weight: 700;
+  aspect-ratio: 1;
+  border-radius: 6px;
+}
+.stats .weeks button[aria-pressed="true"] {
+  outline: 3px solid var(--hot);
+  outline-offset: 1px;
+}
+.stats .season > div + div {
+  flex: 1 1 230px;
+}
+.stats strong {
+  color: var(--purple);
+  font-size: 1.65rem;
+}
+.stats .replay {
+  background: var(--purple);
+  color: white;
+  padding: clamp(13px, 4vw, 36px);
+  border-radius: 20px;
+}
+.stats .choices {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 16px 0;
+}
+.stats .choices button {
+  font-size: 14px;
+  font-weight: bold;
+  border-radius: 24px;
+  background: var(--ink);
+  color: white;
+  padding: 8px 12px;
+}
+.stats .choices button[aria-pressed="true"] {
+  background: var(--sun);
+  color: var(--ink);
+}
+.stats .choices i {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border: 1px solid white;
+  margin-right: 6px;
+  border-radius: 50%;
+}
+.stats .choices strong {
+  margin-left: auto;
+  color: var(--sun);
+}
+.stats input {
+  accent-color: var(--sun);
+  flex: 1;
+  min-width: 100px;
+}
+.stats svg {
+  width: min(100%, 550px);
+  margin: auto;
+  border-radius: 12px;
+}
+.stats text {
+  font-size: 20px;
+}
+.stats .replay small {
+  display: block;
+  margin-top: 10px;
+}
+.stats .replay a {
+  text-decoration: underline;
+}
+.stats .blocks {
+  position: relative;
+  height: clamp(480px, 75vw, 610px);
+  margin-bottom: 18px;
+}
+.stats .blocks button {
+  position: absolute;
+  border: 2px solid var(--paper);
+  border-radius: 8px;
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+.stats .blocks span {
+  font: 400 min(19cqw, 26cqh, 26px) / 1.1 var(--display);
+  max-width: 95%;
+  text-wrap: balance;
+}
+.stats .blocks small {
+  display: block;
+  font:
+    700 min(18cqw, 22cqh, 14px) / 1.2 "DM Sans",
+    sans-serif;
+}
+.stats .blocks button:is(:hover, [aria-pressed="true"]) {
+  box-shadow: inset 0 0 0 3px var(--ink);
+}
+.stats button:focus-visible {
+  outline: 3px solid var(--hot);
+  z-index: 2;
+}
+@media (max-width: 500px) {
+  .stats .choices button {
+    padding: 7px 9px;
+    font-size: 12px;
+  }
+  .stats .choices strong {
+    font-size: 21px;
+  }
+  .stats .blocks {
+    height: 540px;
+  }
+}

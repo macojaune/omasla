@@ -14,6 +14,7 @@ import { Route as SlugRouteImport } from './routes/$slug'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as MapRouteImport } from './routes/map'
+import { Route as StatsRouteImport } from './routes/stats'
 import { Route as LoginIndexRouteImport } from './routes/login.index'
 import { Route as LoginCheckEmailRouteImport } from './routes/login.check-email'
 import { Route as ApiAuthSplatRouteImport } from './routes/api.auth.$'
@@ -46,6 +47,11 @@ const LoginRoute = LoginRouteImport.update({
 const MapRoute = MapRouteImport.update({
   id: '/map',
   path: '/map',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StatsRoute = StatsRouteImport.update({
+  id: '/stats',
+  path: '/stats',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginIndexRoute = LoginIndexRouteImport.update({
@@ -95,6 +101,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRoute
   '/login': typeof LoginRouteWithChildren
   '/map': typeof MapRoute
+  '/stats': typeof StatsRoute
   '/login/check-email': typeof LoginCheckEmailRoute
   '/login/': typeof LoginIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -109,6 +116,7 @@ export interface FileRoutesByTo {
   '/$slug': typeof SlugRoute
   '/admin': typeof AdminRoute
   '/map': typeof MapRoute
+  '/stats': typeof StatsRoute
   '/login/check-email': typeof LoginCheckEmailRoute
   '/login': typeof LoginIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -125,6 +133,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRoute
   '/login': typeof LoginRouteWithChildren
   '/map': typeof MapRoute
+  '/stats': typeof StatsRoute
   '/login/check-email': typeof LoginCheckEmailRoute
   '/login/': typeof LoginIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -142,6 +151,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/login'
     | '/map'
+    | '/stats'
     | '/login/check-email'
     | '/login/'
     | '/api/auth/$'
@@ -156,6 +166,7 @@ export interface FileRouteTypes {
     | '/$slug'
     | '/admin'
     | '/map'
+    | '/stats'
     | '/login/check-email'
     | '/login'
     | '/api/auth/$'
@@ -171,6 +182,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/login'
     | '/map'
+    | '/stats'
     | '/login/check-email'
     | '/login/'
     | '/api/auth/$'
@@ -187,6 +199,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRoute
   LoginRoute: typeof LoginRouteWithChildren
   MapRoute: typeof MapRoute
+  StatsRoute: typeof StatsRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiAuthConvexTokenRoute: typeof ApiAuthConvexTokenRoute
   ApiAuthJwksRoute: typeof ApiAuthJwksRoute
@@ -230,6 +243,13 @@ declare module '@tanstack/react-router' {
       path: '/map'
       fullPath: '/map'
       preLoaderRoute: typeof MapRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/stats': {
+      id: '/stats'
+      path: '/stats'
+      fullPath: '/stats'
+      preLoaderRoute: typeof StatsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login/': {
@@ -309,6 +329,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRoute,
   LoginRoute: LoginRouteWithChildren,
   MapRoute: MapRoute,
+  StatsRoute: StatsRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiAuthConvexTokenRoute: ApiAuthConvexTokenRoute,
   ApiAuthJwksRoute: ApiAuthJwksRoute,

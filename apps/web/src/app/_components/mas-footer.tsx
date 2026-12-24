@@ -11,6 +11,7 @@ export function MasFooter() {
       </p>
       <MasBrand />
       <nav aria-label="Liens utiles">
+        <a href="/stats">Stats du carnaval</a>
         <a href="/contact">Contact</a>
         <a href="/politique-de-confidentialite">Confidentialité</a>
         <a href="/suppression-de-compte">Supprimer mon compte</a>
