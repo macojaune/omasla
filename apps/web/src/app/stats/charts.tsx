@@ -7,58 +7,73 @@ const date = (i: number) =>
   i < 28
     ? String(i + 4).padStart(2, "0") + "/01"
     : String(i - 27).padStart(2, "0") + "/02"
+const peak = Math.max(...days.map((groups) => groups.length))
 export function Calendar() {
-  const [day, pick] = useState(21)
+  const [day, pick] = useState<number | null>(null)
   return (
     <section>
       <h2>46 jours de carnaval</h2>
       <p>Nombre de groupes signalés par jour, de 6 h à 6 h le lendemain.</p>
-      <div className="season">
-        <div className="weeks">
-          <span />
-          {days.map((_, i) =>
-            i % 7 === 0 ? <small key={i}>{date(i)}</small> : null,
-          )}
-          {["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"].map((w, i) => (
-            <small key={w} style={{ gridRow: i + 2, gridColumn: 1 }}>
-              {w}
-            </small>
-          ))}
-          {days.map((groups, i) => (
+      <div className="weeks">
+        <span />
+        {days.map((_, i) =>
+          i % 7 === 0 ? <small key={i}>{date(i)}</small> : null,
+        )}
+        {["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"].map((w, i) => (
+          <small key={w} style={{ gridRow: i + 2, gridColumn: 1 }}>
+            {w}
+          </small>
+        ))}
+        {days.map((groups, i) => {
+          const count = groups.length
+          const label =
+            date(i) + " · " + count + (count === 1 ? " groupe" : " groupes")
+          const week = Math.floor(i / 7)
+          return (
             <button
               key={i}
               style={{
-                gridColumn: 2 + Math.floor(i / 7),
+                gridColumn: 2 + week,
                 gridRow: 2 + (i % 7),
-                background: [
-                  "#ece4d7",
-                  "#dfceff",
-                  "#be9dfa",
-                  "#7440cb",
-                  "#5520d9",
-                  "#321171",
-                ][[0, 2, 5, 9, 13, 17].findIndex((x) => groups.length <= x)],
-                color: groups.length > 5 ? "white" : "var(--ink)",
+                background:
+                  count === 0
+                    ? "white"
+                    : `color-mix(in srgb, #390e89 ${Math.sqrt(count / peak) * 100}%, white)`,
               }}
-              aria-label={date(i) + " · " + groups.length + " groupes"}
-              aria-pressed={i === day}
-              onClick={() => pick(i)}
+              aria-label={label}
+              onPointerEnter={(event) => {
+                if (event.pointerType !== "touch") pick(i)
+              }}
+              onPointerLeave={(event) => {
+                if (event.pointerType !== "touch") pick(null)
+              }}
+              onFocus={() => pick(i)}
+              onBlur={() => pick(null)}
+              onClick={(event) => {
+                event.currentTarget.focus({ preventScroll: true })
+                pick(i)
+              }}
+              onKeyDown={(event) => {
+                if (event.key === "Escape") pick(null)
+              }}
             >
-              {groups.length}
+              {day === i && (
+                <span
+                  role="tooltip"
+                  className={
+                    week < 2
+                      ? "align-start"
+                      : week > 4
+                        ? "align-end"
+                        : undefined
+                  }
+                >
+                  {label}
+                </span>
+              )}
             </button>
-          ))}
-        </div>
-        <div aria-live="polite">
-          <strong>
-            {date(day)} · {days[day]?.length}{" "}
-            {days[day]?.length === 1 ? "groupe" : "groupes"}
-          </strong>
-          <p>
-            {days[day]?.length
-              ? days[day]?.join(" · ")
-              : "Aucun groupe identifié"}
-          </p>
-        </div>
+          )
+        })}
       </div>
     </section>
   )

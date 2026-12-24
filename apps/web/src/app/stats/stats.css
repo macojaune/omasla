@@ -25,35 +25,52 @@
 .stats section {
   margin: 48px 0;
 }
-.stats .season {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  flex-wrap: wrap;
-  margin-top: 22px;
-}
 .stats .weeks {
   display: grid;
-  grid-template-columns: 30px repeat(7, 1fr);
+  width: min(100%, 510px);
+  margin: 22px auto 0;
+  grid-template-columns: 30px repeat(7, minmax(0, 1fr));
   gap: 5px;
-  text-align: center;
   align-items: center;
-  flex: 1.3 1 300px;
+  text-align: center;
 }
 .stats .weeks small {
-  font-size: 11px;
+  font-size: clamp(10px, 2.9vw, 13px);
 }
 .stats .weeks button {
-  font-weight: 700;
+  position: relative;
+  width: 100%;
   aspect-ratio: 1;
   border-radius: 6px;
+  box-shadow: inset 0 0 0 1px #3211710a;
 }
-.stats .weeks button[aria-pressed="true"] {
-  outline: 3px solid var(--hot);
+.stats .weeks button:has(span) {
+  z-index: 6;
+  outline: 2px solid var(--purple);
   outline-offset: 1px;
 }
-.stats .season > div + div {
-  flex: 1 1 230px;
+.stats .weeks button span {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: white;
+  padding: 6px 11px;
+  font-size: 14px;
+  font-weight: 700;
+  border-radius: 8px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.stats .weeks button .align-start {
+  left: 0;
+  transform: none;
+}
+.stats .weeks button .align-end {
+  left: auto;
+  right: 0;
+  transform: none;
 }
 .stats strong {
   color: var(--purple);
